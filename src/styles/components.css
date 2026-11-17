@@ -593,6 +593,33 @@ textarea.field {
   transition: background 0.25s var(--ease);
 }
 
+.tab {
+  min-width: 0;
+}
+
+/* Seis pestañas en teléfonos angostos: letra y píldora más compactas. */
+@media (max-width: 400px) {
+  .tabbar {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .tab {
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .tab .tab-icon {
+    width: 48px;
+  }
+}
+
+@media (max-width: 340px) {
+  .tab {
+    font-size: 9.5px;
+  }
+}
+
 .tab.active {
   color: var(--text);
 }
@@ -930,4 +957,10 @@ textarea.field {
 
 .pe-consent {
   margin-top: 16px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

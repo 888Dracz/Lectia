@@ -32,7 +32,8 @@ más (PWA).
   siguen a sus palabras aunque cambie el tamaño de letra (en PDF, a la página).
 - **Recortes** (botón *Recortar*): arrastra un marco sobre la página y se guarda como
   imagen (con sus subrayados y trazos) y un pie de foto escrito a mano.
-- **Escuchar** el libro en voz alta (voz del sistema), con velocidad y voz elegibles.
+- **Escuchar** el libro en voz alta (voz del sistema), con velocidad y voz elegibles y
+  **temporizador de apagado** (10 a 60 minutos) para dormirse escuchando.
 - Barra de estado con capítulo, página, hora, batería y porcentaje.
 - Mantiene la pantalla encendida y recuerda dónde te quedaste en cada libro.
 - **Pantalla y gestos** (lector › Aspecto › Pantalla): ocultar la barra de notificaciones,
@@ -106,6 +107,9 @@ más (PWA).
 - **Nada de chats ni comentarios**: la única interacción es la amistad y el
   "me gusta". Lo que compartes solo lo ven tus amigos y los archivos de tus
   libros nunca salen del teléfono.
+- **Reportar y bloquear**: desde el botón ⋯ de cualquier perfil o novedad. Las
+  personas bloqueadas dejan de verse entre sí; los reportes se revisan desde
+  Supabase.
 - Funciona con [Supabase](supabase/README.md); sin configurarlo, la app muestra
   una **demostración** con lectores de ejemplo.
 
@@ -135,6 +139,19 @@ En **Ajustes → Respaldo**:
 > Haz respaldos de vez en cuando: si se borran los datos del navegador, la
 > biblioteca solo se recupera desde un respaldo. La comunidad guarda en el
 > servidor solo tu perfil, tu actividad diaria, tus amistades y lo que compartes.
+
+### ⚖️ Legal y privacidad
+- Sin anuncios, sin compras y sin rastreadores.
+- **Política de privacidad**, **términos y normas de la comunidad** y **cómo eliminar
+  la cuenta**, dentro de la app (Ajustes → Legal y privacidad) y como páginas web
+  (`privacidad.html`, `terminos.html`, `eliminar-cuenta.html`).
+- Al crear el perfil de la comunidad se aceptan las normas y se confirma tener 13 años o más.
+
+## Publicar en Google Play
+
+La app está preparada para publicarse como *Trusted Web Activity*. La guía
+completa (qué ya cumple, qué falta hacer, respuestas para los formularios de
+Play Console y textos de la ficha) está en [docs/PLAY_STORE.md](docs/PLAY_STORE.md).
 
 ## Instalar en el celular
 
@@ -177,11 +194,15 @@ src/
     community/    # Liga, amigos, novedades, perfiles y cuenta
     progress/     # Estadísticas y logros
     settings/     # Ajustes y respaldo
+  legal/          # Textos legales (también se publican como páginas web)
   sw.ts           # Service worker: sin conexión + "Compartir → Lectia"
   styles/         # Sistema de diseño (temas claro/oscuro, colores de acento)
 supabase/
-  migrations/     # Base de datos de la comunidad (tablas, funciones y permisos)
+  migrations/     # Base de datos de la comunidad (tablas, funciones, permisos y moderación)
   tests/          # Pruebas SQL
+android/          # Configuración de partida para la app de Android (Bubblewrap)
+docs/             # Guía para publicar en Google Play
+store/            # Imágenes para la ficha de la tienda (scripts/store-assets.mjs)
 ```
 
 Para activar la comunidad real sigue [supabase/README.md](supabase/README.md).

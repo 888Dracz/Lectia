@@ -354,6 +354,28 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
   };
 
   useEffect(() => () => ttsRef.current?.stop(), []);
+
+  // Temporizador de apagado: pausa la voz al cumplirse (para dormirse escuchando).
+  const [sleepAt, setSleepAt] = useState<number | null>(null);
+  const [sleepLeft, setSleepLeft] = useState(0);
+  useEffect(() => {
+    if (!sleepAt) return;
+    if (!ttsState.active) {
+      setSleepAt(null);
+      return;
+    }
+    const tick = () => {
+      const left = sleepAt - Date.now();
+      if (left <= 0) {
+        ttsRef.current?.pause();
+        setSleepAt(null);
+        toast("Temporizador cumplido: lectura en pausa", { icon: "🌙" }, 5000);
+      } else setSleepLeft(Math.ceil(left / 60000));
+    };
+    tick();
+    const t = setInterval(tick, 5000);
+    return () => clearInterval(t);
+  }, [sleepAt, ttsState.active]);
   useEffect(() => {
     const t = ttsRef.current;
     if (!t) return;
@@ -804,7 +826,7 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
             {ttsState.playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
           </button>
           <button className="tts-label" onClick={() => setSheet("tts")}>
-            <Headphones size={16} /> Leyendo en voz alta · {settings.ttsRate.toFixed(2).replace(/0$/, "")}×
+            <Headphones size={16} /> Leyendo en voz alta · {settings.ttsRate.toFixed(2).replace(/0$/, "")}×{sleepAt ? ` · 🌙 ${sleepLeft} min` : ""}
           </button>
           <button className="icon-btn" onClick={stopTts} aria-label="Detener">
             <Square size={17} fill="currentColor" />
@@ -902,7 +924,7 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
         }}
       />
 
-      <TtsSheet open={sheet === "tts"} onClose={() => setSheet(null)} settings={settings} onChange={setReader} lang={book.language} onStop={() => {
+      <TtsSheet open={sheet === "tts"} onClose={() => setSheet(null)} settings={settings} onChange={setReader} lang={book.language} sleepLeft={sleepAt ? sleepLeft : 0} onSleep={(min) => setSleepAt(min ? Date.now() + min * 60000 : null)} onStop={() => {
         stopTts();
         setSheet(null);
       }} />
@@ -1046,6 +1068,8 @@ function TtsSheet({
   settings,
   onChange,
   lang,
+  sleepLeft,
+  onSleep,
   onStop,
 }: {
   open: boolean;
@@ -1053,6 +1077,9 @@ function TtsSheet({
   settings: ReaderSettings;
   onChange: (p: Partial<ReaderSettings>) => void;
   lang?: string;
+  /** Minutos que faltan para el apagado (0 = sin temporizador). */
+  sleepLeft: number;
+  onSleep: (minutes: number) => void;
   onStop: () => void;
 }) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -1067,6 +1094,14 @@ function TtsSheet({
     <Sheet open={open} onClose={onClose} title="Lectura en voz alta">
       <div className="label">Velocidad · {settings.ttsRate.toFixed(2)}×</div>
       <Range value={settings.ttsRate} min={0.5} max={2.5} step={0.05} onChange={(v) => onChange({ ttsRate: v })} label="Velocidad de voz" />
+      <div className="label">Temporizador de apagado{sleepLeft ? ` · faltan ${sleepLeft} min` : ""}</div>
+      <div className="chip-row" role="group" aria-label="Temporizador de apagado">
+        {[0, 10, 20, 30, 45, 60].map((m) => (
+          <button key={m} type="button" className={`chip ${m === 0 && !sleepLeft ? "active" : ""}`} onClick={() => onSleep(m)}>
+            {m === 0 ? "No" : `${m} min`}
+          </button>
+        ))}
+      </div>
       <div className="label">Voz</div>
       <div className="list voice-list">
         <button className="list-item" onClick={() => onChange({ ttsVoice: "" })}>

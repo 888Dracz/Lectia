@@ -55,6 +55,8 @@ void useStore
   .hydrate()
   .then(() => {
     openShortcut();
+    // Con la app ya abierta, el acceso directo solo cambia la dirección.
+    window.addEventListener("hashchange", openShortcut);
     useStore.getState().checkAchievements();
     autoSync("both");
     setupCommunity();

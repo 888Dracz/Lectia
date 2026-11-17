@@ -18,6 +18,8 @@ previa” arriba.
 | `league_groups`, `league_members` | Ligas semanales: grupos de hasta 30 personas de la misma división. |
 | `friendships` | Solicitudes y amistades. |
 | `posts`, `post_likes` | Novedades (libros, citas, logros, rachas, ascensos) y sus "me gusta". |
+| `blocks` | Personas bloqueadas: dejan de verse entre sí. |
+| `reports` | Reportes de perfiles y novedades, con una copia de lo reportado, para moderar. |
 
 No hay mensajes, chats ni comentarios. Los archivos de los libros **nunca**
 salen del teléfono: al recomendar un libro solo se comparte título, autor y una
@@ -47,8 +49,9 @@ tablas), que validan todo y solo muestran las novedades a los amigos.
 ## Activarla
 
 1. **Crea un proyecto** gratis en <https://supabase.com/dashboard>.
-2. **Crea la base de datos**: en *SQL Editor* pega todo
-   `migrations/20261006000000_comunidad.sql` y pulsa *Run*.
+2. **Crea la base de datos**: en *SQL Editor* pega y ejecuta (*Run*), en
+   orden, los archivos de `migrations/`: primero
+   `20261006000000_comunidad.sql` y después `20261117000000_moderacion.sql`.
    (Con la CLI de Supabase también sirve `supabase db push`.)
 3. **Cuentas anónimas**: en *Authentication → Sign In / Providers* activa
    **Allow anonymous sign-ins**. Así cualquiera crea su perfil sin dar su
@@ -78,9 +81,40 @@ tablas), que validan todo y solo muestran las novedades a los amigos.
 Para probar en tu computadora, copia `.env.example` como `.env.local`, completa
 las dos variables y ejecuta `npm run dev`.
 
+## Moderar la comunidad
+
+Cualquiera puede **reportar** un perfil o una novedad y **bloquear** a otra
+persona desde la app (botón ⋯). Google Play lo exige a las apps con contenido
+de usuarios, junto con que alguien revise los reportes. Eso se hace desde el
+*SQL Editor* de Supabase (las funciones `mod_*` no se pueden llamar desde la
+app):
+
+```sql
+-- Reportes sin revisar, con una copia de lo reportado.
+select * from reportes_abiertos;
+
+-- La novedad incumple las normas: ocultarla y cerrar sus reportes.
+select mod_resolve('<id del reporte>', true);
+-- No incumple nada: descartar (si estaba oculta, vuelve a mostrarse).
+select mod_resolve('<id del reporte>', false);
+
+-- Suspender una cuenta (no puede usar la comunidad y deja de verse) o reactivarla.
+select mod_suspend('usuario', true, 'spam');
+select mod_suspend('usuario', false);
+```
+
+Una novedad reportada por **tres personas distintas** se oculta sola hasta
+que la revises. Conviene mirar los reportes a diario (los textos legales
+prometen hacerlo en 48 horas); puedes crear un aviso con *Database → Webhooks*
+sobre la tabla `reports`.
+
+Para atender una solicitud de **eliminación de cuenta** hecha por correo:
+*Authentication → Users*, busca a la persona y elimínala (se borran en cascada
+su perfil y todo lo que publicó).
+
 ## Pruebas
 
-`supabase/tests/comunidad_test.sql` prueba la migración contra un Postgres 16
+`supabase/tests/comunidad_test.sql` y `moderacion_test.sql` prueban las migraciones contra un Postgres 16
 cualquiera (imita el esquema `auth` de Supabase con `tests/auth_stub.sql`):
 
 ```bash
