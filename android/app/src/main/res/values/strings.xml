@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcutContinue">Continuar leyendo</string>
+    <string name="shortcutContinueShort">Continuar</string>
+    <string name="shortcutTrain">Entrenar lectura</string>
+    <string name="shortcutTrainShort">Entrenar</string>
+    <string name="shortcutNotebooks">Mis cuadernos</string>
+    <string name="shortcutNotebooksShort">Cuadernos</string>
+</resources>

@@ -1,0 +1,83 @@
+// Lectia para Android: una Trusted Web Activity que abre la web de Lectia a
+// pantalla completa. Para cambiar la dirección o el nombre, edita `twa`.
+plugins {
+    id "com.android.application"
+}
+
+def twa = [
+    applicationId: "app.lectia.lector",
+    hostName     : "888dracz.github.io",
+    launchPath   : "/Lectia/",
+    name         : "Lectia · Lector",
+    launcherName : "Lectia",
+    versionCode  : 1,
+    versionName  : "1.0.0",
+]
+
+// Firma: android/keystore.properties (no se sube al repositorio) con
+// storeFile, storePassword, keyAlias y keyPassword.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystoreProps.load(it) }
+}
+
+android {
+    namespace "app.lectia.lector"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId twa.applicationId
+        minSdk 24
+        targetSdk 35
+        versionCode twa.versionCode
+        versionName twa.versionName
+
+        resValue "string", "appName", twa.name
+        resValue "string", "launcherName", twa.launcherName
+        resValue "string", "hostName", twa.hostName
+        resValue "string", "launchPath", twa.launchPath
+        resValue "string", "launchUrl", "https://" + twa.hostName + twa.launchPath
+        resValue "string", "webManifestUrl", "https://" + twa.hostName + twa.launchPath + "manifest.webmanifest"
+        resValue "string", "providerAuthority", twa.applicationId + ".fileprovider"
+        // Vincula la app con el sitio (el sitio debe publicar /.well-known/assetlinks.json).
+        resValue "string", "assetStatements",
+                '[{ \\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"],' +
+                ' \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"https://' + twa.hostName + '\\"}}]'
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreProps["storeFile"]) {
+                storeFile rootProject.file(keystoreProps["storeFile"])
+                storePassword keystoreProps["storePassword"]
+                keyAlias keystoreProps["keyAlias"]
+                keyPassword keystoreProps["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (keystoreProps["storeFile"]) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4"
+}

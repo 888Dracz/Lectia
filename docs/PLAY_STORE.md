@@ -70,44 +70,60 @@ repositorio. Hay dos caminos:
 - **B. Dominio propio (recomendado a largo plazo).** Apunta un dominio a
   GitHub Pages; la app queda en la raíz. Hay que compilar con la base `/`
   (en `vite.config.ts`), definir la variable `SITE_URL`, publicar
-  `public/.well-known/assetlinks.json` y cambiar `host`, `startUrl` y las
-  direcciones de `android/twa-manifest.json`.
+  `public/.well-known/assetlinks.json` y cambiar la dirección en
+  `android/app/build.gradle` y en `android/app/src/main/res/xml/shortcuts.xml`.
 
   Ojo: los datos de la app (libros, notas) están ligados a la dirección.
   Quien ya use la web tendría que pasar sus datos con un respaldo.
 
 ### 2.3 Generar la app de Android
 
-Necesitas Node 18+, JDK 17 y [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap):
+El proyecto está en `android/`: una TWA mínima, sin código propio, basada en
+la librería oficial `androidbrowserhelper`. La dirección de la web, el nombre
+y la versión están al principio de `android/app/build.gradle`.
+
+Necesitas JDK 17 o superior, Gradle 8.13+ y el SDK de Android con la
+plataforma 36. Lo más simple es abrir la carpeta `android/` con Android
+Studio. Por consola:
 
 ```bash
-npm install -g @bubblewrap/cli
 cd android
-bubblewrap init --manifest https://888dracz.github.io/Lectia/manifest.webmanifest
-# Acepta los valores propuestos; usa como paquete: app.lectia.lector
-bubblewrap build       # genera app-release-bundle.aab (para Play) y un .apk de prueba
+echo "sdk.dir=/ruta/a/tu/Android/Sdk" > local.properties
+
+# Clave de subida (una sola vez). Guárdala fuera del repositorio.
+keytool -genkeypair -keystore lectia-subida.keystore -alias lectia \
+  -keyalg RSA -keysize 2048 -validity 10000
+
+# keystore.properties (no se sube al repositorio):
+#   storeFile=lectia-subida.keystore
+#   storePassword=...
+#   keyAlias=lectia
+#   keyPassword=...
+
+gradle assembleRelease   # APK para instalar a mano: app/build/outputs/apk/release/
+gradle bundleRelease     # AAB para Google Play:     app/build/outputs/bundle/release/
 ```
 
-`android/twa-manifest.json` trae una configuración de partida (nombre,
-colores, accesos directos). `bubblewrap init` crea la suya; si cambia el
-formato, quédate con la que genere la herramienta y copia los valores.
-
-- Al crear la **clave de subida** guarda el archivo `.keystore` y sus
-  contraseñas en un lugar seguro, **fuera del repositorio** (está en
-  `.gitignore`). Si la pierdes, tendrás que pedir a Google que la restablezca.
+- Guarda el `.keystore` y sus contraseñas en un lugar seguro, **fuera del
+  repositorio** (están en `.gitignore`). Una app instalada solo se puede
+  actualizar con otra firmada con la misma clave.
 - Sube el `.aab` a Play Console (prueba interna). Luego ve a *Integridad de la
   app → Firma de apps* y copia la **huella SHA-256 del certificado de firma**.
 - Copia `android/assetlinks.template.json` a `.well-known/assetlinks.json` en
-  la raíz de tu dominio con esa huella (y la de tu clave de subida, para
-  probar el .apk instalado a mano).
-- Instala la app desde la prueba interna: si aparece una barra de direcciones
-  arriba, el `assetlinks.json` no se está leyendo bien (revisa la dirección,
-  el paquete y la huella).
+  la raíz de tu dominio con esa huella y con la de tu clave de subida (para el
+  APK instalado a mano). La huella de un APK se ve con
+  `apksigner verify --print-certs archivo.apk`.
+- Instala la app: si aparece una barra de direcciones arriba, el
+  `assetlinks.json` no se está leyendo bien (revisa la dirección, el paquete y
+  la huella). Funciona igual, pero no se ve como una app nativa.
 
-Cada versión nueva que subas necesita un `appVersionCode` mayor
-(`bubblewrap update` y `bubblewrap build`). Solo hace falta cuando cambie el
-ícono, el nombre, los permisos o el nivel de API exigido por Google (suele
-subir una vez al año).
+Cada versión que subas a Play necesita un `versionCode` mayor. Solo hace
+falta subir una nueva cuando cambie el ícono, el nombre, los permisos o el
+nivel de API que exige Google (suele subir una vez al año): el contenido se
+actualiza solo al publicar la web.
+
+Pendiente en el proyecto de Android: recibir libros con *Compartir → Lectia*
+(en la app instalada desde Chrome ya funciona).
 
 ### 2.4 Formularios de Play Console
 

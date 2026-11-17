@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accesos directos al mantener pulsado el ícono. Si cambias la dirección de
+     la app en app/build.gradle, cámbiala también aquí. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="continuar"
+        android:shortcutLongLabel="@string/shortcutContinue"
+        android:shortcutShortLabel="@string/shortcutContinueShort">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:data="https://888dracz.github.io/Lectia/#/continuar"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetPackage="app.lectia.lector" />
+    </shortcut>
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="entrenar"
+        android:shortcutLongLabel="@string/shortcutTrain"
+        android:shortcutShortLabel="@string/shortcutTrainShort">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:data="https://888dracz.github.io/Lectia/#/entrenar"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetPackage="app.lectia.lector" />
+    </shortcut>
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="cuadernos"
+        android:shortcutLongLabel="@string/shortcutNotebooks"
+        android:shortcutShortLabel="@string/shortcutNotebooksShort">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:data="https://888dracz.github.io/Lectia/#/cuadernos"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetPackage="app.lectia.lector" />
+    </shortcut>
+</shortcuts>

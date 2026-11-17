@@ -200,7 +200,7 @@ src/
 supabase/
   migrations/     # Base de datos de la comunidad (tablas, funciones, permisos y moderación)
   tests/          # Pruebas SQL
-android/          # Configuración de partida para la app de Android (Bubblewrap)
+android/          # App de Android (Trusted Web Activity) para Google Play
 docs/             # Guía para publicar en Google Play
 store/            # Imágenes para la ficha de la tienda (scripts/store-assets.mjs)
 ```

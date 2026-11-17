@@ -24,17 +24,13 @@ npm-debug.log*
 # Tests
 coverage/
 
-# Android (Bubblewrap): proyecto generado y claves de firma. ¡Nunca subir las claves!
-android/app/
-android/build/
+# Android: compilación, configuración local y claves de firma. ¡Nunca subir las claves!
 android/.gradle/
-android/gradle/
-android/gradlew*
-android/*.gradle
-android/*.properties
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
 android/*.apk
 android/*.aab
-android/*.idsig
-android/manifest-checksum.txt
 *.keystore
 *.jks
