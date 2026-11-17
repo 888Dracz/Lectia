@@ -1,8 +1,6 @@
 import { importFiles } from "../../books/importer";
-import { markdownToBook } from "../../books/formats/text";
 import { useStore } from "../../store/store";
 import { toast, useUi } from "../../store/ui";
-import { WELCOME_BOOK } from "../../welcome";
 import { navigate } from "../../lib/router";
 import { choiceDialog } from "../components/Dialog";
 
@@ -45,6 +43,8 @@ export async function addWelcomeBook(): Promise<void> {
     toast("La guía ya está en tu biblioteca");
     return;
   }
+  // La guía y el lector de Markdown se cargan solo al pedirla.
+  const [{ WELCOME_BOOK }, { markdownToBook }] = await Promise.all([import("../../welcome"), import("../../books/formats/text")]);
   // Se valida que el Markdown se interprete bien antes de guardarlo.
   markdownToBook(WELCOME_BOOK, "Guía de Lectia").content.dispose();
   const file = new File([WELCOME_BOOK], "Guía de Lectia.md", { type: "text/markdown" });

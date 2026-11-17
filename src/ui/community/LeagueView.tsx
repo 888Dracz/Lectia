@@ -95,7 +95,11 @@ export function LeagueView() {
                     <ArrowDown size={14} /> Zona de descenso
                   </div>
                 )}
-                <button className={`lrow zone-${zone} ${mine ? "me" : ""}`} onClick={() => navigate({ name: "profile", username: m.username })}>
+                <button
+                  className={`lrow zone-${zone} ${mine ? "me" : ""} ${m.username ? "" : "hidden-member"}`}
+                  disabled={!m.username}
+                  onClick={() => navigate({ name: "profile", username: m.username })}
+                >
                   <span className={`lrank r${m.rank}`}>{m.rank}</span>
                   <Avatar user={m} size={40} />
                   <span className="lname">

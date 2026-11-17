@@ -185,6 +185,39 @@ describe("demostración de la comunidad", () => {
     expect((await api.getProfile("mateo", today))?.relation).toBe("none");
   });
 
+  it("bloquea, desbloquea y reporta", async () => {
+    const now = new Date("2026-10-07T18:00:00Z");
+    const api = createDemoApi(memory(), () => now);
+    await api.signInAnonymously();
+    await api.saveProfile(input);
+    const today = todayInTz(undefined, now);
+    await api.sync([{ day: today, xp: 80, minutes: 30, counted: true }], buildSyncPayload(defaultState(), now).stats, null);
+
+    // Reportar una novedad la quita de la lista.
+    const before = await api.getFeed();
+    const post = before.find((p) => p.username === "tomas")!;
+    await api.report({ userId: post.user_id, postId: post.id }, "spam", "");
+    expect((await api.getFeed()).some((p) => p.id === post.id)).toBe(false);
+    await expect(api.report({ userId: "demo-yo" }, "otro", "")).rejects.toThrow("No puedes reportarte");
+
+    // Bloquear: deja de ser amiga, no aparece al buscar ni en novedades.
+    await expect(api.blockUser("demo-yo")).rejects.toThrow("No puedes bloquearte");
+    await api.blockUser("ejemplo-ana_lucia");
+    expect((await api.getBlocked()).map((u) => u.username)).toEqual(["ana_lucia"]);
+    const blocked = await api.getProfile("ana_lucia", today);
+    expect(blocked).toMatchObject({ relation: "blocked", bio: "", genres: [], reading_now: null });
+    expect((await api.getFriends(today)).friends.some((f) => f.username === "ana_lucia")).toBe(false);
+    expect((await api.getFeed()).some((p) => p.username === "ana_lucia")).toBe(false);
+    expect((await api.searchUsers("ana")).some((u) => u.username === "ana_lucia")).toBe(false);
+    await expect(api.requestFriend("ana_lucia")).rejects.toThrow("Bloqueaste");
+    const league = await api.getLeague();
+    expect(league.members.some((m) => m.username === "ana_lucia")).toBe(false);
+
+    await api.unblockUser("ejemplo-ana_lucia");
+    expect(await api.getBlocked()).toEqual([]);
+    expect((await api.getProfile("ana_lucia", today))?.relation).toBe("none");
+  });
+
   it("al terminar la semana, el primer puesto sube de división", async () => {
     let now = new Date("2026-10-07T18:00:00Z");
     const api = createDemoApi(memory(), () => now);

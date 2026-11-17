@@ -13,7 +13,11 @@ export type Route =
   | { name: "settings" }
   | { name: "notebooks" }
   | { name: "notebook"; bookId: string }
-  | { name: "readingList" };
+  | { name: "readingList" }
+  | { name: "legal"; doc: LegalDoc };
+
+export type LegalDoc = "privacidad" | "terminos" | "eliminar-cuenta";
+const LEGAL_DOCS: LegalDoc[] = ["privacidad", "terminos", "eliminar-cuenta"];
 
 export type CommunityTab = "league" | "friends" | "feed";
 
@@ -41,6 +45,8 @@ export function parseHash(hash: string): Route {
       return parts[1] ? { name: "notebook", bookId: parts[1] } : { name: "notebooks" };
     case "por-leer":
       return { name: "readingList" };
+    case "legal":
+      return { name: "legal", doc: LEGAL_DOCS.find((d) => d === parts[1]) ?? "privacidad" };
     default:
       return { name: "library" };
   }
@@ -68,6 +74,8 @@ export function routeToHash(r: Route): string {
       return `#/cuaderno/${encodeURIComponent(r.bookId)}`;
     case "readingList":
       return "#/por-leer";
+    case "legal":
+      return `#/legal/${r.doc}`;
     default:
       return "#/";
   }

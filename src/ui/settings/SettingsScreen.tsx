@@ -1,5 +1,7 @@
 import {
   BookA,
+  FileText,
+  UserX,
   Cloud,
   CloudDownload,
   CloudUpload,
@@ -541,6 +543,36 @@ export function SettingsScreen() {
               <div className="li-sub">EPUB, PDF, Kindle (MOBI/AZW3), Word (.docx), TXT, Markdown, HTML, FB2 y cómics CBZ</div>
             </span>
           </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-title">Legal y privacidad</div>
+        <div className="list">
+          <button className="list-item" onClick={() => navigate({ name: "legal", doc: "privacidad" })}>
+            <span className="li-icon">
+              <ShieldCheck size={18} />
+            </span>
+            <span className="li-main">
+              <div className="li-title">Política de privacidad</div>
+              <div className="li-sub">Sin anuncios ni rastreadores: tus libros se quedan aquí</div>
+            </span>
+          </button>
+          <button className="list-item" onClick={() => navigate({ name: "legal", doc: "terminos" })}>
+            <span className="li-icon">
+              <FileText size={18} />
+            </span>
+            <span className="li-main li-title">Términos y normas de la comunidad</span>
+          </button>
+          <button className="list-item" onClick={() => navigate({ name: "legal", doc: "eliminar-cuenta" })}>
+            <span className="li-icon">
+              <UserX size={18} />
+            </span>
+            <span className="li-main">
+              <div className="li-title">Eliminar mi cuenta y mis datos</div>
+              <div className="li-sub">Cuenta de la comunidad y datos de este dispositivo</div>
+            </span>
+          </button>
         </div>
       </section>
 

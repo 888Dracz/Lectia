@@ -116,6 +116,10 @@ interface DemoState {
   days: Record<string, DaySync>;
   /** semana → división en la que compitió */
   weeks: Record<string, number>;
+  /** usuarios bloqueados */
+  blocked: string[];
+  /** novedades de ejemplo reportadas (dejan de mostrarse) */
+  reported: string[];
 }
 
 export interface DemoStorage {
@@ -143,6 +147,8 @@ function initialState(now: Date): DemoState {
     outgoing: {},
     days: {},
     weeks: {},
+    blocked: [],
+    reported: [],
   };
 }
 
@@ -235,7 +241,9 @@ export function createDemoApi(storage: DemoStorage = idbStorage, clock: () => Da
 
   const standings = (s: DemoState, me: Profile, week: string, div: number, frac: number): LeagueMember[] => {
     const mine: LeagueMember = { ...me, rank: 0, xp: weekXpOf(s, week) };
-    return [...rivals(week, div, frac), mine]
+    const hidden = (m: LeagueMember): LeagueMember =>
+      s.blocked.includes(m.username) ? { ...m, username: "", display_name: "Lector oculto", avatar: "🙈", color: "blue", streak: 0, last_active_day: null } : m;
+    return [...rivals(week, div, frac).map(hidden), mine]
       .sort((a, b) => b.xp - a.xp || (a.id === me.id ? -1 : b.id === me.id ? 1 : 0))
       .map((m, i) => ({ ...m, rank: i + 1 }));
   };
@@ -289,10 +297,10 @@ export function createDemoApi(storage: DemoStorage = idbStorage, clock: () => Da
       ["ana_lucia", "streak", { days: 50 }, -20],
     ];
     return templates
-      .filter(([u]) => s.friends[u])
-      .map(([u, kind, data, hours], i) => {
+      .map((t, i) => [...t, `ejemplo-post-${i}`] as const)
+      .filter(([u, , , , id]) => s.friends[u] && !s.reported.includes(id))
+      .map(([u, kind, data, hours, id], i) => {
         const p = sampleBy(u)!;
-        const id = `ejemplo-post-${i}`;
         const liked = s.liked.includes(id);
         const others = SAMPLES.filter((x) => x.username !== u).slice(i, i + (hashString(id) % 4));
         const likers = [...(liked && s.me ? [s.me] : []), ...others].slice(0, 3);
@@ -327,7 +335,7 @@ export function createDemoApi(storage: DemoStorage = idbStorage, clock: () => Da
   };
 
   const relationOf = (s: DemoState, username: string): Relation =>
-    s.me?.username === username ? "self" : s.friends[username] ? "friends" : s.outgoing[username] ? "pending_out" : s.incoming.includes(username) ? "pending_in" : "none";
+    s.me?.username === username ? "self" : s.blocked.includes(username) ? "blocked" : s.friends[username] ? "friends" : s.outgoing[username] ? "pending_out" : s.incoming.includes(username) ? "pending_in" : "none";
 
   return {
     mode: "demo",
@@ -458,14 +466,17 @@ export function createDemoApi(storage: DemoStorage = idbStorage, clock: () => Da
         friend_streak: relation === "friends" ? friendStreak(s, p) : 0,
         sample: true,
       };
+      if (relation === "blocked") {
+        return { ...profile, bio: "", genres: [], favorite_book: "", favorite_authors: "", reading_moment: "", yearly_goal: 0, achievements: [], reading_now: null, streak: 0, last_active_day: null, friends_count: 0, week_xp: 0 };
+      }
       return profile;
     },
 
     async searchUsers(query) {
-      await requireMe();
       const q = query.trim().toLowerCase().replace(/^@/, "");
       if (q.length < 2) return [];
-      return SAMPLES.filter((p) => p.username.startsWith(q) || p.display_name.toLowerCase().includes(q))
+      const { s } = await requireMe();
+      return SAMPLES.filter((p) => !s.blocked.includes(p.username) && (p.username.startsWith(q) || p.display_name.toLowerCase().includes(q)))
         .slice(0, 20)
         .map(summary);
     },
@@ -537,6 +548,7 @@ export function createDemoApi(storage: DemoStorage = idbStorage, clock: () => Da
       if (key === me.username) throw new CommunityError("No puedes agregarte a ti");
       const p = sampleBy(key);
       if (!p) throw new CommunityError("No encontramos a nadie con ese nombre de usuario");
+      if (s.blocked.includes(key)) throw new CommunityError("Bloqueaste a esta persona. Desbloquéala para agregarla");
       if (s.friends[key]) return "friends";
       if (s.outgoing[key]) return "pending";
       if (s.incoming.includes(key)) {
@@ -617,6 +629,38 @@ export function createDemoApi(storage: DemoStorage = idbStorage, clock: () => Da
       await save();
       const liked = s.liked.includes(id);
       return { liked, likes: post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0) };
+    },
+
+    async blockUser(userId) {
+      const { s, me } = await requireMe();
+      if (userId === me.id) throw new CommunityError("No puedes bloquearte a ti");
+      const p = sampleBy(userId);
+      if (!p) throw new CommunityError("No encontramos a esa persona");
+      if (!s.blocked.includes(p.username)) s.blocked.push(p.username);
+      delete s.friends[p.username];
+      delete s.outgoing[p.username];
+      s.incoming = s.incoming.filter((u) => u !== p.username);
+      await save();
+    },
+
+    async unblockUser(userId) {
+      const { s } = await requireMe();
+      const p = sampleBy(userId);
+      if (!p) return;
+      s.blocked = s.blocked.filter((u) => u !== p.username);
+      await save();
+    },
+
+    async getBlocked() {
+      const { s } = await requireMe();
+      return s.blocked.map((u) => sampleBy(u)).filter((p): p is Sample => !!p).map((p) => ({ ...summary(p), streak: 0, last_active_day: null }));
+    },
+
+    async report(target) {
+      const { s, me } = await requireMe();
+      if (target.userId === me.id) throw new CommunityError("No puedes reportarte a ti");
+      if (target.postId && !s.reported.includes(target.postId)) s.reported.push(target.postId);
+      await save();
     },
   };
 }

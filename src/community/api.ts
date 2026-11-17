@@ -12,6 +12,8 @@ import type {
   Profile,
   ProfileInput,
   PublicProfile,
+  ReportReason,
+  ReportTarget,
   Session,
   StatsSync,
   SyncResult,
@@ -48,6 +50,13 @@ export interface CommunityApi {
   createPost(kind: PostKind, data: PostData): Promise<void>;
   deletePost(id: string): Promise<void>;
   toggleLike(id: string): Promise<{ liked: boolean; likes: number }>;
+
+  /** Bloquea a alguien: deja de ser tu amigo y ninguno ve lo del otro. */
+  blockUser(userId: string): Promise<void>;
+  unblockUser(userId: string): Promise<void>;
+  getBlocked(): Promise<UserSummary[]>;
+  /** Reporta un perfil o una novedad para que se revise. */
+  report(target: ReportTarget, reason: ReportReason, details: string): Promise<void>;
 }
 
 /** Error con un mensaje listo para mostrar. `offline` si fue por la conexión. */

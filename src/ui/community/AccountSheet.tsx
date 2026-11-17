@@ -1,12 +1,15 @@
-import { LogIn, LogOut, Mail, ShieldCheck, Trash } from "lucide-react";
+import { Ban, FileText, LogIn, LogOut, Mail, ShieldCheck, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { EmailPurpose } from "../../community/api";
-import { deleteAccount, reportError, sendEmailCode, signOut, useCommunity, verifyEmailCode } from "../../community/store";
+import { deleteAccount, getBlocked, reportError, sendEmailCode, signOut, unblockUser, useCommunity, verifyEmailCode } from "../../community/store";
+import type { UserSummary } from "../../community/types";
+import { navigate } from "../../lib/router";
 import { useStore } from "../../store/store";
 import { toast } from "../../store/ui";
 import { Switch } from "../components/controls";
 import { confirmDialog } from "../components/Dialog";
 import { Sheet } from "../components/Sheet";
+import { Avatar } from "./parts";
 
 /** Cuenta de la comunidad: correo, privacidad, cerrar sesión y borrar. */
 export function AccountSheet({ open, onClose, startWith }: { open: boolean; onClose: () => void; startWith?: EmailPurpose }) {
@@ -16,10 +19,34 @@ export function AccountSheet({ open, onClose, startWith }: { open: boolean; onCl
   const community = useStore((s) => s.community);
   const setCommunity = useStore((s) => s.setCommunity);
   const [flow, setFlow] = useState<EmailPurpose | null>(null);
+  const [blocked, setBlocked] = useState<UserSummary[]>([]);
 
   useEffect(() => {
     if (open) setFlow(startWith ?? null);
   }, [open, startWith]);
+
+  const hasProfile = !!profile;
+  useEffect(() => {
+    if (!open || !hasProfile) return;
+    getBlocked()
+      .then(setBlocked)
+      .catch(() => undefined);
+  }, [open, hasProfile]);
+
+  const unblock = async (u: UserSummary) => {
+    try {
+      await unblockUser(u.id);
+      setBlocked((list) => list.filter((x) => x.id !== u.id));
+      toast(`Desbloqueaste a ${u.display_name.split(" ")[0]}`);
+    } catch (e) {
+      reportError(e);
+    }
+  };
+
+  const openLegal = (doc: "privacidad" | "terminos") => {
+    onClose();
+    navigate({ name: "legal", doc });
+  };
 
   const onlyLogin = startWith === "login" && !profile;
 
@@ -46,7 +73,7 @@ export function AccountSheet({ open, onClose, startWith }: { open: boolean; onCl
   const remove = async () => {
     const ok = await confirmDialog(
       "¿Eliminar tu cuenta de la comunidad?",
-      "Se borrarán tu perfil, tus amistades, tu liga y todo lo que publicaste. Tus libros y tu progreso en este teléfono no se tocan.",
+      "Se borrarán para siempre tu cuenta, tu correo, tu perfil, tus amistades, tu liga, tus me gusta y todo lo que publicaste. No se puede deshacer. Tus libros y tu progreso en este teléfono no se tocan.",
       "Eliminar cuenta",
       true
     );
@@ -127,6 +154,49 @@ export function AccountSheet({ open, onClose, startWith }: { open: boolean; onCl
             Tu perfil, tu racha, tu nivel y tu liga son visibles para otros lectores. Lo que compartes en Novedades solo lo ven tus amigos. Los archivos de tus libros
             nunca salen de este teléfono.
           </p>
+
+          {profile && (
+            <>
+              <div className="section-title" style={{ marginTop: 18 }}>
+                Personas bloqueadas
+              </div>
+              {blocked.length === 0 ? (
+                <p className="faint small-print" style={{ textAlign: "left", marginTop: 6 }}>
+                  No bloqueaste a nadie. Para bloquear o reportar, toca ⋯ en un perfil o en una novedad.
+                </p>
+              ) : (
+                <div className="list">
+                  {blocked.map((u) => (
+                    <div key={u.id} className="list-item">
+                      <Avatar user={u} size={36} />
+                      <span className="li-main">
+                        <div className="li-title">{u.display_name}</div>
+                        <div className="li-sub">@{u.username}</div>
+                      </span>
+                      <button className="btn btn-sm" onClick={() => void unblock(u)}>
+                        <Ban size={15} /> Desbloquear
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          <div className="list" style={{ marginTop: 18 }}>
+            <button className="list-item" onClick={() => openLegal("terminos")}>
+              <span className="li-icon">
+                <FileText size={18} />
+              </span>
+              <span className="li-main li-title">Términos y normas de la comunidad</span>
+            </button>
+            <button className="list-item" onClick={() => openLegal("privacidad")}>
+              <span className="li-icon">
+                <ShieldCheck size={18} />
+              </span>
+              <span className="li-main li-title">Política de privacidad</span>
+            </button>
+          </div>
 
           {mode === "online" && (
             <div className="list" style={{ marginTop: 18 }}>

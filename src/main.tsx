@@ -29,12 +29,23 @@ import "./styles/community.css";
 import { App } from "./App";
 import { setupCommunity } from "./community/store";
 import { consumeSharedFiles, setupPwa } from "./pwa";
+import { navigate } from "./lib/router";
+import { safeStorage } from "./lib/util";
 import { useStore } from "./store/store";
 import { runSync } from "./sync/sync";
 
 // Aplica el tema antes de pintar para evitar parpadeos.
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
+
+// Si tras una actualización falta un trozo de la app, se recarga una sola vez.
+window.addEventListener("vite:preloadError", (e) => {
+  const last = Number(safeStorage.get("lectia-recarga") ?? 0);
+  if (Date.now() - last < 30000) return;
+  safeStorage.set("lectia-recarga", String(Date.now()));
+  e.preventDefault();
+  window.location.reload();
+});
 
 createRoot(document.getElementById("root")!).render(<App />);
 
@@ -43,11 +54,21 @@ void useStore
   .getState()
   .hydrate()
   .then(() => {
+    openShortcut();
     useStore.getState().checkAchievements();
     autoSync("both");
     setupCommunity();
     return consumeSharedFiles();
   });
+
+/** Acceso directo "Continuar leyendo": abre el último libro leído. */
+function openShortcut() {
+  if (window.location.hash !== "#/continuar") return;
+  const last = Object.values(useStore.getState().books)
+    .filter((b) => b.lastOpenedAt && b.status !== "finished")
+    .sort((a, b) => (b.lastOpenedAt ?? 0) - (a.lastOpenedAt ?? 0))[0];
+  navigate(last ? { name: "reader", bookId: last.id } : { name: "library" }, { replace: true });
+}
 
 // Sincronización automática: al abrir la app y al salir de ella.
 function autoSync(direction: "both" | "upload") {

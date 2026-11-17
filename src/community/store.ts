@@ -22,7 +22,10 @@ import type {
   PostKind,
   Profile,
   ProfileInput,
+  ReportReason,
+  ReportTarget,
   Session,
+  UserSummary,
 } from "./types";
 
 interface CommunityState {
@@ -300,6 +303,35 @@ export async function removeFriend(userId: string) {
   await api.removeFriend(userId);
   await refreshFriends();
   if (get().feed) void refreshFeed();
+}
+
+// --- Bloquear y reportar -----------------------------------------------------
+
+/** Bloquea a alguien y actualiza amigos, liga y novedades sin esa persona. */
+export async function blockUser(userId: string) {
+  const api = await getApi();
+  await api.blockUser(userId);
+  set({ feed: get().feed?.filter((p) => p.user_id !== userId) ?? null });
+  void refreshFriends().catch(() => undefined);
+  if (get().league) void refreshLeague().catch(() => undefined);
+}
+
+export async function unblockUser(userId: string) {
+  const api = await getApi();
+  await api.unblockUser(userId);
+  if (get().league) void refreshLeague().catch(() => undefined);
+}
+
+export async function getBlocked(): Promise<UserSummary[]> {
+  const api = await getApi();
+  return api.getBlocked();
+}
+
+/** Envía un reporte; la novedad reportada deja de mostrarse en este teléfono. */
+export async function reportContent(target: ReportTarget, reason: ReportReason, details: string) {
+  const api = await getApi();
+  await api.report(target, reason, details.trim().slice(0, 500));
+  if (target.postId) set({ feed: get().feed?.filter((p) => p.id !== target.postId) ?? null });
 }
 
 // --- Novedades ---------------------------------------------------------------

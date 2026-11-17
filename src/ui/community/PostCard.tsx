@@ -1,15 +1,16 @@
-import { Flame, Heart, Trash } from "lucide-react";
+import { Ellipsis, Flame, Heart, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
-import { deletePost, reportError, toggleLike } from "../../community/store";
+import { blockUser, deletePost, reportError, toggleLike } from "../../community/store";
 import { safeImage } from "../../community/thumb";
 import type { Post } from "../../community/types";
 import { navigate } from "../../lib/router";
 import { formatRelative } from "../../lib/util";
 import { toast } from "../../store/ui";
 import { GeneratedCover } from "../components/Cover";
-import { confirmDialog } from "../components/Dialog";
+import { choiceDialog, confirmDialog } from "../components/Dialog";
 import { division } from "../../community/divisions";
 import { Avatar, DivisionBadge, LikersLine, Stars } from "./parts";
+import { openReport } from "./ReportSheet";
 
 const ACTION_MINE: Record<Post["kind"], string> = {
   joined: "te uniste a Lectia",
@@ -61,6 +62,27 @@ export function PostCard({ post, mine, onDeleted }: { post: Post; mine: boolean;
     }
   };
 
+  // Novedades ajenas: reportar o bloquear a quien la publicó.
+  const more = async () => {
+    const first = post.display_name.split(" ")[0];
+    const what = await choiceDialog("Opciones", `Novedad de ${post.display_name}`, [
+      { label: `Bloquear a ${first}`, value: "block", tone: "danger" },
+      { label: "Reportar", value: "report", tone: "primary" },
+    ]);
+    if (what === "report") {
+      openReport({ userId: post.user_id, postId: post.id, name: post.display_name, onDone: () => onDeleted?.(post.id) });
+    } else if (what === "block") {
+      if (!(await confirmDialog(`¿Bloquear a ${first}?`, "Dejarán de ser amigos y ninguno verá el perfil ni las novedades del otro. No se le avisa.", "Bloquear", true))) return;
+      try {
+        await blockUser(post.user_id);
+        onDeleted?.(post.id);
+        toast(`Bloqueaste a ${first}`);
+      } catch (e) {
+        reportError(e);
+      }
+    }
+  };
+
   return (
     <article className={`post post-${post.kind}`}>
       <header className="post-head">
@@ -71,9 +93,13 @@ export function PostCard({ post, mine, onDeleted }: { post: Post; mine: boolean;
             <span className="post-time faint">{formatRelative(Date.parse(post.created_at))}</span>
           </span>
         </button>
-        {mine && (
+        {mine ? (
           <button className="icon-btn" aria-label="Borrar novedad" onClick={() => void remove()}>
             <Trash size={17} />
+          </button>
+        ) : (
+          <button className="icon-btn" aria-label="Reportar o bloquear" onClick={() => void more()}>
+            <Ellipsis size={19} />
           </button>
         )}
       </header>

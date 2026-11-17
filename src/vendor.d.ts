@@ -11,3 +11,5 @@ declare module "mammoth/mammoth.browser.min.js" {
 }
 
 declare const __APP_VERSION__: string;
+/** Datos de contacto de los textos legales (se definen en vite.config.ts). */
+declare const __LEGAL__: import("./legal/content").LegalConfig;

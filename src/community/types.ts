@@ -45,7 +45,16 @@ export interface Profile extends ProfileInput, UserSummary {
   created_at: string;
 }
 
-export type Relation = "self" | "friends" | "pending_out" | "pending_in" | "none";
+export type Relation = "self" | "friends" | "pending_out" | "pending_in" | "none" | "blocked";
+
+/** Motivos para reportar un perfil o una novedad (los mismos que acepta el servidor). */
+export type ReportReason = "spam" | "ofensivo" | "acoso" | "sexual" | "suplantacion" | "derechos" | "otro";
+
+/** Qué se reporta: una novedad o, sin ella, el perfil de la persona. */
+export interface ReportTarget {
+  userId: string;
+  postId?: string;
+}
 
 export interface PublicProfile extends Profile {
   relation: Relation;

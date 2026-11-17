@@ -856,3 +856,78 @@ textarea.field {
   bottom: 8cqw;
   right: 8cqw;
 }
+
+/* ---------- Carga de pantallas y errores ---------- */
+.screen-loading {
+  min-height: 60dvh;
+  display: grid;
+  place-items: center;
+}
+
+.error-details {
+  margin: 22px auto 0;
+  max-width: 340px;
+  text-align: left;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.error-details pre {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 180px;
+  overflow: auto;
+}
+
+/* ---------- Textos legales ---------- */
+.legal-doc h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 10px 0 4px;
+}
+
+.legal-body {
+  margin-top: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.legal-body h2 {
+  font-size: 18px;
+  margin: 26px 0 6px;
+}
+
+.legal-body p {
+  margin: 0 0 10px;
+  color: var(--text-2);
+}
+
+.legal-body ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--text-2);
+}
+
+.legal-body li {
+  margin: 5px 0;
+}
+
+.legal-body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-body strong {
+  color: var(--text);
+}
+
+.pe-consent {
+  margin-top: 16px;
+}

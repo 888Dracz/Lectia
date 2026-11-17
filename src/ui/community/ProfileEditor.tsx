@@ -7,6 +7,7 @@ import { useStore } from "../../store/store";
 import { toast } from "../../store/ui";
 import { Range, Switch } from "../components/controls";
 import { Sheet } from "../components/Sheet";
+import { openLegalSheet } from "../legal/LegalSheet";
 import { Avatar } from "./parts";
 
 const EMPTY: ProfileInput = {
@@ -47,6 +48,7 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
   const [step, setStep] = useState(0);
   const [usernameTouched, setUsernameTouched] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const community = useStore((s) => s.community);
   const setCommunity = useStore((s) => s.setCommunity);
 
@@ -54,6 +56,7 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
     if (open) {
       setForm(fromProfile(profile));
       setStep(0);
+      setAccepted(false);
       setUsernameTouched(!!profile);
     }
   }, [open, profile]);
@@ -66,6 +69,10 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
     if (!nameOk || !userOk) {
       setStep(0);
       toast(nameOk ? "Revisa tu nombre de usuario" : "Escribe tu nombre", { tone: "error" });
+      return;
+    }
+    if (creating && !accepted) {
+      toast("Para crear tu perfil debes aceptar los términos", { tone: "error" });
       return;
     }
     setSaving(true);
@@ -236,6 +243,22 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
             </div>
           </div>
         )}
+        {creating && (
+          <label className="share-check pe-consent">
+            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+            <span>
+              Tengo 13 años o más y acepto los{" "}
+              <button type="button" className="link-btn" onClick={() => openLegalSheet("terminos")}>
+                términos y normas de la comunidad
+              </button>{" "}
+              y la{" "}
+              <button type="button" className="link-btn" onClick={() => openLegalSheet("privacidad")}>
+                política de privacidad
+              </button>
+              .
+            </span>
+          </label>
+        )}
       </>
     ),
   };
@@ -267,7 +290,7 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
                 Siguiente
               </button>
             ) : (
-              <button className="btn btn-primary" disabled={saving} onClick={() => void submit()}>
+              <button className="btn btn-primary" disabled={saving || !accepted} onClick={() => void submit()}>
                 <Check size={18} /> {saving ? "Creando…" : "Crear perfil"}
               </button>
             )}

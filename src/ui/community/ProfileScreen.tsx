@@ -1,10 +1,10 @@
-import { ArrowLeft, Check, Clock, Flame, Pencil, Settings, Share2, UserCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, Ban, Check, Clock, Ellipsis, Flame, Pencil, Settings, Share2, UserCheck, UserPlus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { getApi } from "../../community/api";
 import { genreEmoji, momentLabel } from "../../community/catalog";
 import { division } from "../../community/divisions";
 import { liveStreak } from "../../community/streaks";
-import { initCommunity, removeFriend, reportError, requestFriend, respondFriend, setPendingInvite, useCommunity } from "../../community/store";
+import { blockUser, initCommunity, removeFriend, reportError, requestFriend, respondFriend, setPendingInvite, unblockUser, useCommunity } from "../../community/store";
 import type { Post, Profile, PublicProfile } from "../../community/types";
 import { goBack, navigate } from "../../lib/router";
 import { dayKey, formatNumber } from "../../lib/util";
@@ -12,12 +12,13 @@ import { ACHIEVEMENTS, levelFromXp, streakOf } from "../../store/gamification";
 import { useStore } from "../../store/store";
 import { toast } from "../../store/ui";
 import { Bar } from "../components/controls";
-import { confirmDialog } from "../components/Dialog";
+import { choiceDialog, confirmDialog } from "../components/Dialog";
 import { AccountSheet } from "./AccountSheet";
 import { DemoBanner } from "./CommunityScreen";
 import { Avatar, DivisionBadge, ErrorRetry, Loading, shareProfile } from "./parts";
 import { PostCard } from "./PostCard";
 import { ProfileEditor } from "./ProfileEditor";
+import { openReport } from "./ReportSheet";
 
 export function ProfileScreen({ username }: { username?: string }) {
   const me = useCommunity((s) => s.profile);
@@ -59,6 +60,28 @@ export function ProfileScreen({ username }: { username?: string }) {
     void load();
   }, [load]);
 
+  // Perfil de otra persona: reportar o bloquear.
+  const more = async () => {
+    if (!data) return;
+    const first = data.display_name.split(" ")[0];
+    const what = await choiceDialog("Opciones", `@${data.username}`, [
+      { label: `Bloquear a ${first}`, value: "block", tone: "danger" },
+      { label: "Reportar perfil", value: "report", tone: "primary" },
+    ]);
+    if (what === "report") {
+      openReport({ userId: data.id, name: data.display_name, onDone: () => void load() });
+    } else if (what === "block") {
+      if (!(await confirmDialog(`¿Bloquear a ${first}?`, "Dejarán de ser amigos y ninguno verá el perfil ni las novedades del otro. No se le avisa. Puedes desbloquear desde este perfil o en Cuenta y privacidad.", "Bloquear", true))) return;
+      try {
+        await blockUser(data.id);
+        toast(`Bloqueaste a ${first}`);
+        void load();
+      } catch (e) {
+        reportError(e);
+      }
+    }
+  };
+
   const header = (
     <header className="profile-bar">
       <button className="icon-btn" aria-label="Volver" onClick={() => goBack({ name: "community", tab: "league" })}>
@@ -74,6 +97,11 @@ export function ProfileScreen({ username }: { username?: string }) {
             <Settings size={20} />
           </button>
         </>
+      )}
+      {!self && me && data && data.relation !== "blocked" && (
+        <button className="icon-btn" aria-label="Reportar o bloquear" onClick={() => void more()}>
+          <Ellipsis size={22} />
+        </button>
       )}
     </header>
   );
@@ -124,6 +152,8 @@ export function ProfileScreen({ username }: { username?: string }) {
         ) : (
           <Loading />
         )
+      ) : p.relation === "blocked" ? (
+        <BlockedProfile p={p} reload={() => void load()} />
       ) : (
         <ProfileBody
           p={p}
@@ -142,6 +172,38 @@ export function ProfileScreen({ username }: { username?: string }) {
       {self && <ProfileEditor open={editing} profile={me} onClose={() => setEditing(false)} onSaved={() => void load()} />}
       {self && <AccountSheet open={account} onClose={() => setAccount(false)} />}
     </div>
+  );
+}
+
+/** Perfil de alguien a quien bloqueaste: solo se ofrece desbloquear. */
+function BlockedProfile({ p, reload }: { p: Profile & Partial<PublicProfile>; reload: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const unblock = async () => {
+    setBusy(true);
+    try {
+      await unblockUser(p.id);
+      toast("Persona desbloqueada");
+      reload();
+    } catch (e) {
+      reportError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="profile-hero">
+      <Avatar user={p} size={104} className="profile-avatar" />
+      <h1 className="display profile-name">{p.display_name}</h1>
+      <div className="faint">@{p.username}</div>
+      <div className="cm-empty" style={{ paddingTop: 22 }}>
+        <Ban size={30} />
+        <b>Bloqueaste a esta persona</b>
+        <p className="muted">No ve tu perfil ni tus novedades, no puede enviarte solicitudes y tú tampoco ves lo suyo.</p>
+        <button className="btn btn-outline" style={{ marginTop: 12 }} disabled={busy} onClick={() => void unblock()}>
+          Desbloquear
+        </button>
+      </div>
+    </section>
   );
 }
 

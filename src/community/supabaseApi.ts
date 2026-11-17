@@ -113,5 +113,10 @@ export function createSupabaseApi(url: string, key: string): CommunityApi {
     },
     deletePost: (id) => rpc<void>("delete_post", { p_post: id }),
     toggleLike: (id) => rpc<{ liked: boolean; likes: number }>("toggle_like", { p_post: id }),
+    blockUser: (userId) => rpc<void>("block_user", { p_user: userId }),
+    unblockUser: (userId) => rpc<void>("unblock_user", { p_user: userId }),
+    getBlocked: () => rpc<UserSummary[]>("get_blocked"),
+    report: (target, reason, details) =>
+      rpc<void>("report_content", { p_user: target.postId ? null : target.userId, p_post: target.postId ?? null, p_reason: reason, p_details: details }),
   };
 }

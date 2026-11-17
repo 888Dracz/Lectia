@@ -35,6 +35,11 @@ jobs:
           # Comunidad (opcional): sin estas variables la app usa la demostración local.
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY }}
+          # Textos legales: responsable y contacto (obligatorios para Google Play).
+          VITE_DEVELOPER_NAME: ${{ vars.DEVELOPER_NAME }}
+          VITE_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          VITE_CONTACT_URL: ${{ vars.CONTACT_URL }}
+          VITE_SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5

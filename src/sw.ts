@@ -17,7 +17,8 @@ clientsClaim();
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
-registerRoute(new NavigationRoute(createHandlerBoundToURL(`${BASE}index.html`)));
+// Las páginas legales sueltas (privacidad.html…) no son la app.
+registerRoute(new NavigationRoute(createHandlerBoundToURL(`${BASE}index.html`), { denylist: [/\/(privacidad|terminos|eliminar-cuenta)\.html$/, /\/\.well-known\//] }));
 
 registerRoute(
   ({ url }) => url.pathname.startsWith(`${BASE}pdfjs/`),
