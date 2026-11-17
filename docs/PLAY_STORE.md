@@ -84,7 +84,22 @@ y la versión están al principio de `android/app/build.gradle`.
 
 Necesitas JDK 17 o superior, Gradle 8.13+ y el SDK de Android con la
 plataforma 36. Lo más simple es abrir la carpeta `android/` con Android
-Studio. Por consola:
+Studio.
+
+**Para probar (sin firma propia):**
+
+```bash
+cd android
+echo "sdk.dir=/ruta/a/tu/Android/Sdk" > local.properties
+gradle assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+```
+
+Android no instala ningún APK sin firmar, así que la versión de prueba
+("debug") se firma sola con la clave genérica de pruebas de Android de cada
+computadora. No es una clave tuya ni sirve para Google Play. Si la compilas en
+otra computadora, desinstala la anterior antes de instalar la nueva.
+
+**Para publicar (con tu clave),** cuando termines de probar:
 
 ```bash
 cd android
