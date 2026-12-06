@@ -1,19 +1,21 @@
 // Tus historias: crear novelas, editar sus datos, escribir y publicar
-// capítulos (gratis o de pago). La creación de bookgames llegará después.
-import { ArrowDown, ArrowLeft, ArrowUp, Eye, Gamepad2, Heart, Pencil, Plus, Trash2 } from "lucide-react";
+// capítulos (gratis o de pago) y el diseño de bookgames. La pantalla de una
+// historia (el Taller) vive en workshop/WorkshopScreen.tsx.
+import { ArrowLeft, Eye, Gamepad2, Heart, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { goBack, navigate } from "../../lib/router";
 import { uid } from "../../lib/util";
+import { designOf, TEMPLATE_INFO, type TemplateId } from "../../platform/gamebook";
 import { GENRES } from "../../platform/seed";
-import { becomeWriter, createStory, deleteChapter, deleteStory, moveChapter, saveChapter, updateStory, usePlatform } from "../../platform/store";
-import type { CoverArt, Story } from "../../platform/types";
+import { becomeWriter, createStory, deleteChapter, saveChapter, usePlatform } from "../../platform/store";
+import type { CoverArt, Story, StoryKind } from "../../platform/types";
 import { toast } from "../../store/ui";
 import { confirmDialog } from "../components/Dialog";
 import { Sheet } from "../components/Sheet";
 import { Switch } from "../components/controls";
 import { compact, StoryCover } from "./parts";
 
-const PALETTES: [string, string][] = [
+export const PALETTES: [string, string][] = [
   ["#ff7aa2", "#6c58e0"],
   ["#3a1c4a", "#f07b3f"],
   ["#0f2027", "#2c5364"],
@@ -28,7 +30,7 @@ const EMOJIS = ["📖", "💘", "🐉", "🕵️", "🚀", "🕯️", "🧭", "�
 export function WriteScreen() {
   const account = usePlatform((s) => s.account);
   const mine = usePlatform((s) => s.myStories);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<StoryKind | null>(null);
 
   if (!account || account.role !== "writer") {
     return (
@@ -55,6 +57,7 @@ export function WriteScreen() {
   }
 
   const books = mine.filter((s) => s.kind === "book");
+  const games = mine.filter((s) => s.kind === "bookgame");
   return (
     <div className="screen write">
       <header className="screen-header">
@@ -62,23 +65,23 @@ export function WriteScreen() {
           <div className="eyebrow">Escritorio</div>
           <h1 className="screen-title">Tus historias</h1>
         </div>
-        <button className="icon-btn accent" aria-label="Nueva historia" onClick={() => setCreating(true)}>
+        <button className="icon-btn accent" aria-label="Nueva historia" onClick={() => setCreating("book")}>
           <Plus size={22} strokeWidth={2.4} />
         </button>
       </header>
 
       <div className="write-kinds">
-        <button className="write-kind" onClick={() => setCreating(true)}>
+        <button className="write-kind" onClick={() => setCreating("book")}>
           <span className="write-kind-icon">📖</span>
           <b>Nueva novela</b>
           <span className="faint small">Por capítulos, como un libro</span>
         </button>
-        <button className="write-kind soon" onClick={() => toast("El editor de bookgames llegará pronto 🎲")}>
+        <button className="write-kind" onClick={() => setCreating("bookgame")}>
           <span className="write-kind-icon">
             <Gamepad2 size={26} />
           </span>
           <b>Nuevo bookgame</b>
-          <span className="faint small">Próximamente</span>
+          <span className="faint small">Donde el lector decide</span>
         </button>
       </div>
 
@@ -105,12 +108,41 @@ export function WriteScreen() {
         <p className="faint">Aún no escribiste ninguna historia. Toca «Nueva novela» para empezar.</p>
       )}
 
+      {games.length > 0 && (
+        <>
+          <div className="section-title" style={{ marginTop: 22 }}>
+            Mis bookgames ({games.length})
+          </div>
+          <div className="story-list">
+            {games.map((s) => {
+              const d = designOf(s);
+              const published = d.chapters.filter((c) => c.published).length;
+              return (
+                <button key={s.id} className="my-story" onClick={() => navigate({ name: "writeStory", id: s.id })}>
+                  <StoryCover story={s} size="s" />
+                  <span className="grow">
+                    <b className="ellipsis">{s.title}</b>
+                    <span className={`tag ${s.draft ? "" : "ok"}`}>{s.draft ? "Borrador" : "Publicado"}</span>
+                    <span className="faint small">
+                      {d.chapters.length} capítulos ({published} publicados) · <Eye size={12} /> {compact(s.reads)} · <Heart size={12} /> {compact(s.likes)}
+                    </span>
+                  </span>
+                  <Pencil size={18} className="faint" />
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
       <StoryForm
-        open={creating}
-        onClose={() => setCreating(false)}
+        key={creating ?? "cerrado"}
+        open={creating !== null}
+        kind={creating ?? "book"}
+        onClose={() => setCreating(null)}
         onSave={(data) => {
-          const s = createStory(data);
-          setCreating(false);
+          const s = createStory({ ...data, kind: creating ?? "book" });
+          setCreating(null);
           navigate({ name: "writeStory", id: s.id });
         }}
       />
@@ -118,16 +150,32 @@ export function WriteScreen() {
   );
 }
 
-interface StoryFormData {
+export interface StoryFormData {
   title: string;
   synopsis: string;
   genres: string[];
   tags: string[];
   cover: CoverArt;
   mature: boolean;
+  template?: TemplateId;
 }
 
-function StoryForm({ open, onClose, onSave, initial }: { open: boolean; onClose: () => void; onSave: (d: StoryFormData) => void; initial?: Story }) {
+export function StoryForm({
+  open,
+  onClose,
+  onSave,
+  initial,
+  kind = initial?.kind ?? "book",
+  onDelete,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSave: (d: StoryFormData) => void;
+  initial?: Story;
+  kind?: StoryKind;
+  onDelete?: () => void;
+}) {
+  const [template, setTemplate] = useState<TemplateId>("aventura");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [synopsis, setSynopsis] = useState(initial?.synopsis ?? "");
   const [genres, setGenres] = useState<string[]>(initial?.genres ?? []);
@@ -137,10 +185,10 @@ function StoryForm({ open, onClose, onSave, initial }: { open: boolean; onClose:
   const account = usePlatform((s) => s.account);
 
   return (
-    <Sheet open={open} onClose={onClose} title={initial ? "Editar historia" : "Nueva novela"} height="92vh">
+    <Sheet open={open} onClose={onClose} title={initial ? "Editar historia" : kind === "bookgame" ? "Nuevo bookgame" : "Nueva novela"} height="92vh">
       <div className="story-form">
         <div className="story-form-cover">
-          <StoryCover story={{ title: title || "Tu título", authorId: account?.id ?? "", kind: "book", cover }} />
+          <StoryCover story={{ title: title || "Tu título", authorId: account?.id ?? "", kind, cover }} />
           <div className="grow">
             <div className="field-label">Colores</div>
             <div className="palette-row">
@@ -172,6 +220,22 @@ function StoryForm({ open, onClose, onSave, initial }: { open: boolean; onClose:
             </div>
           </div>
         </div>
+        {!initial && kind === "bookgame" && (
+          <>
+            <div className="field-label">Plantilla de reglas</div>
+            <div className="template-picker">
+              {TEMPLATE_INFO.map((t) => (
+                <button key={t.id} className={`template-card ${template === t.id ? "on" : ""}`} onClick={() => setTemplate(t.id)} aria-pressed={template === t.id}>
+                  <span className="template-emoji">{t.emoji}</span>
+                  <span className="grow">
+                    <b>{t.name}</b>
+                    <span className="faint small">{t.description}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <label className="field-label">Título</label>
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="El título de tu historia" />
         <label className="field-label">Sinopsis</label>
@@ -210,155 +274,19 @@ function StoryForm({ open, onClose, onSave, initial }: { open: boolean; onClose:
                 .slice(0, 8),
               cover,
               mature,
+              template: !initial && kind === "bookgame" ? template : undefined,
             })
           }
         >
-          {initial ? "Guardar cambios" : "Crear y escribir el primer capítulo"}
+          {initial ? "Guardar cambios" : kind === "bookgame" ? "Crear y diseñar el primer capítulo" : "Crear y escribir el primer capítulo"}
         </button>
+        {initial && onDelete && (
+          <button className="btn btn-danger btn-block" style={{ marginTop: 10 }} onClick={onDelete}>
+            <Trash2 size={16} /> Eliminar historia
+          </button>
+        )}
       </div>
     </Sheet>
-  );
-}
-
-export function WriteStoryScreen({ id }: { id: string }) {
-  const story = usePlatform((s) => s.myStories.find((x) => x.id === id));
-  const [editing, setEditing] = useState(false);
-  if (!story) {
-    return (
-      <div className="screen">
-        <div className="empty">
-          <h2>Historia no encontrada</h2>
-          <div className="actions">
-            <button className="btn btn-primary" onClick={() => navigate({ name: "write" }, { replace: true })}>
-              Tus historias
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  const newChapter = () => navigate({ name: "writeChapter", id, chapterId: "nuevo" });
-  return (
-    <div className="screen write-story">
-      <header className="sub-header">
-        <button className="icon-btn" aria-label="Volver" onClick={() => goBack({ name: "write" })}>
-          <ArrowLeft size={22} />
-        </button>
-        <span className="grow ellipsis">{story.title}</span>
-        <button className="btn btn-sm btn-ghost" onClick={() => setEditing(true)}>
-          <Pencil size={15} /> Datos
-        </button>
-      </header>
-
-      <div className="ws-head">
-        <StoryCover story={story} />
-        <div className="grow">
-          <h1 className="ws-title">{story.title}</h1>
-          <p className="faint small">{story.synopsis || "Sin sinopsis"}</p>
-          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-            <span className={`tag ${story.draft ? "" : "ok"}`}>{story.draft ? "Borrador" : "Publicada"}</span>
-            <span className="tag">{story.status === "complete" ? "Completa" : "En curso"}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="ws-actions">
-        {story.draft ? (
-          <button
-            className="btn btn-primary grow"
-            disabled={!story.chapters.length}
-            onClick={() => {
-              updateStory(id, { draft: false });
-              toast("¡Tu historia ya está publicada en Lectia! 🎉", { tone: "success" });
-            }}
-          >
-            Publicar historia
-          </button>
-        ) : (
-          <button className="btn btn-outline grow" onClick={() => navigate({ name: "story", id })}>
-            <Eye size={16} /> Ver como lector
-          </button>
-        )}
-        <button className="btn btn-ghost" onClick={() => updateStory(id, { status: story.status === "complete" ? "ongoing" : "complete" })}>
-          {story.status === "complete" ? "Marcar en curso" : "Marcar completa"}
-        </button>
-      </div>
-
-      <section className="section">
-        <div className="section-title">
-          Capítulos ({story.chapters.length})
-          <button className="link-btn" onClick={newChapter}>
-            <Plus size={15} /> Nuevo
-          </button>
-        </div>
-        <div className="chapter-list">
-          {story.chapters.map((c, i) => (
-            <div key={c.id} className="chapter-item edit">
-              <span className="chapter-num">{i + 1}</span>
-              <button className="grow text-left" onClick={() => navigate({ name: "writeChapter", id, chapterId: c.id })}>
-                <span className="chapter-title">{c.title}</span>
-                <span className="faint small">
-                  {c.words} palabras · {c.price > 0 ? `${c.price} Dracmas` : "Gratis"}
-                </span>
-              </button>
-              <button className="icon-btn" aria-label="Subir" disabled={i === 0} onClick={() => moveChapter(id, c.id, -1)}>
-                <ArrowUp size={16} />
-              </button>
-              <button className="icon-btn" aria-label="Bajar" disabled={i === story.chapters.length - 1} onClick={() => moveChapter(id, c.id, 1)}>
-                <ArrowDown size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
-        {!story.chapters.length && (
-          <button className="btn btn-primary btn-block" onClick={newChapter}>
-            <Plus size={17} /> Escribir el primer capítulo
-          </button>
-        )}
-      </section>
-
-      <section className="section">
-        <div className="section-title">Venta</div>
-        <div className="card-flat ws-price">
-          <div className="grow">
-            <b>Precio del libro completo</b>
-            <div className="faint small">0 = no se vende completo (solo por capítulo)</div>
-          </div>
-          <input
-            className="input num"
-            type="number"
-            min={0}
-            max={5000}
-            value={story.fullPrice}
-            onChange={(e) => updateStory(id, { fullPrice: Math.max(0, Math.min(5000, Math.round(Number(e.target.value) || 0))) })}
-          />
-        </div>
-      </section>
-
-      <button
-        className="btn btn-danger btn-block"
-        style={{ marginTop: 26 }}
-        onClick={async () => {
-          if (await confirmDialog("¿Eliminar esta historia?", "Se borran todos sus capítulos. No se puede deshacer.", "Eliminar", true)) {
-            deleteStory(id);
-            navigate({ name: "write" }, { replace: true });
-          }
-        }}
-      >
-        <Trash2 size={16} /> Eliminar historia
-      </button>
-
-      <StoryForm
-        key={String(editing)}
-        open={editing}
-        initial={story}
-        onClose={() => setEditing(false)}
-        onSave={(d) => {
-          updateStory(id, d);
-          setEditing(false);
-        }}
-      />
-    </div>
   );
 }
 

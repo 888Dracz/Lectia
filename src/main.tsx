@@ -27,6 +27,8 @@ import "./styles/notebook.css";
 import "./styles/readinglist.css";
 import "./styles/community.css";
 import "./styles/platform.css";
+import "./styles/workshop.css";
+import "./styles/bookgame.css";
 import { App } from "./App";
 import { hydratePlatform } from "./platform/store";
 import { setupCommunity } from "./community/store";

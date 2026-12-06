@@ -2,6 +2,7 @@
 import { BookOpen, Eye, Gamepad2, Heart, Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { navigate } from "../../lib/router";
+import { endingCount } from "../../platform/gamebook";
 import { genreLabel } from "../../platform/seed";
 import { authorOf, storyFraction, usePlatform } from "../../platform/store";
 import type { StatAxis } from "../../platform/stats";
@@ -70,7 +71,7 @@ export function StoryRow({ story, right, sub }: { story: Story; right?: ReactNod
                 </>
               ) : (
                 <>
-                  <Gamepad2 size={12} /> {story.nodes?.filter((n) => n.ending).length ?? 0} finales
+                  <Gamepad2 size={12} /> {endingCount(story)} finales
                 </>
               )}
               {locked && <Lock size={12} />}

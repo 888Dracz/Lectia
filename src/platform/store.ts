@@ -7,6 +7,28 @@ import { create } from "zustand";
 import { getKV, setKV } from "../lib/db";
 import { uid } from "../lib/util";
 import { toast } from "../store/ui";
+import { emptyBible, type StoryBible } from "./bible";
+import {
+  allocate,
+  blankChapter,
+  canPublish,
+  choose,
+  designOf,
+  endingKeys,
+  enterChapter,
+  enterNode,
+  finishAllocation,
+  GAME_TEMPLATES,
+  needsAllocation,
+  newGame,
+  nextChapter,
+  nodeKey,
+  useItem,
+  type GameDesign,
+  type PlayState,
+  type Roll,
+  type TemplateId,
+} from "./gamebook";
 import { AUTHORS, SEED_COMMENTS, SEED_STORIES } from "./seed";
 import type {
   Account,
@@ -319,36 +341,93 @@ export function logReading(story: Story, index: number, fraction: number, ms: nu
   putProgress(p);
 }
 
-export function startBookgame(story: Story) {
-  const first = story.nodes?.[0]?.id ?? "inicio";
-  const p = { ...progressFor(story.id), path: [first], lastAt: Date.now() };
-  putProgress(p);
-  addToLibrary(story.id);
-  pushHistory(story.id, null);
+// --- Jugar bookgames (motor en gamebook.ts) ---------------------------------------
+
+function keyOf(ps: PlayState) {
+  return nodeKey(ps.chapterId, ps.nodeId);
 }
 
-export function chooseNode(story: Story, to: string, ms: number, wordsRead: number) {
-  const p = { ...progressFor(story.id) };
-  p.path = [...(p.path ?? []), to];
+/**
+ * Guarda un estado de juego en el progreso y mantiene al día `path`, `endings`,
+ * `ms` y `words` (las estadísticas del lector). No hace nada si el estado no cambió de sección.
+ */
+export function persistPlay(storyId: string, ps: PlayState, ms = 0, wordsRead = 0) {
+  const p = { ...progressFor(storyId) };
+  const prev = p.game;
+  p.game = ps;
   p.lastAt = Date.now();
+  const k = keyOf(ps);
+  if (!prev || keyOf(prev) !== k || !p.path?.length) p.path = [...(p.path ?? []), k];
   if (ms > 3000 && wordsRead > 10) {
     p.ms += ms;
     p.words += wordsRead;
   }
-  const node = story.nodes?.find((n) => n.id === to);
-  if (node?.ending) {
-    p.endings = Array.from(new Set([...(p.endings ?? []), to]));
+  if (ps.endings.length) {
+    p.endings = Array.from(new Set([...(p.endings ?? []), ...ps.endings]));
     p.finishedAt = p.finishedAt ?? Date.now();
   }
   putProgress(p);
+}
+
+/** Empieza (o reinicia) una partida. Conserva los finales ya descubiertos. */
+export function startGame(story: Story) {
+  const d = designOf(story);
+  let ps = newGame(d);
+  if (!needsAllocation(d, ps)) ps = enterNode(d, ps, ps.chapterId, ps.nodeId).state;
+  const prev = get().progress[story.id];
+  putProgress({ ...progressFor(story.id), path: [], game: undefined, endings: prev?.endings });
+  persistPlay(story.id, ps);
+  addToLibrary(story.id);
+  pushHistory(story.id, null);
+}
+
+/** Elige una opción. Devuelve la tirada (si la hubo) para mostrar los dados. */
+export function playChoice(story: Story, choiceId: string, ms = 0, wordsRead = 0): Roll | null {
+  const ps = get().progress[story.id]?.game;
+  if (!ps) return null;
+  const r = choose(designOf(story), ps, choiceId);
+  persistPlay(story.id, r.state, ms, wordsRead);
+  return r.roll;
+}
+
+export function playUseItem(story: Story, itemId: string) {
+  const ps = get().progress[story.id]?.game;
+  if (!ps) return;
+  persistPlay(story.id, useItem(designOf(story), ps, itemId).state);
+}
+
+export function playAllocate(story: Story, statId: string, delta: number) {
+  const ps = get().progress[story.id]?.game;
+  if (!ps) return;
+  persistPlay(story.id, allocate(designOf(story), ps, statId, delta));
+}
+
+/** Termina el reparto de puntos inicial y entra en la primera sección. */
+export function playBegin(story: Story) {
+  const ps = get().progress[story.id]?.game;
+  if (!ps) return;
+  persistPlay(story.id, finishAllocation(designOf(story), ps).state);
+}
+
+/** Pasa al capítulo siguiente tras una sección de salida. Devuelve false si aún no está publicado. */
+export function continueChapter(story: Story): boolean {
+  const ps = get().progress[story.id]?.game;
+  if (!ps) return false;
+  const d = designOf(story);
+  const next = nextChapter(d, ps);
+  if (!next) return false;
+  persistPlay(story.id, enterChapter(d, ps, next).state);
+  return true;
 }
 
 /** Avance total 0..1 de una historia. */
 export function storyFraction(story: Story, p: StoryProgress | undefined): number {
   if (!p) return 0;
   if (story.kind === "bookgame") {
-    const endings = story.nodes?.filter((n) => n.ending).length ?? 1;
-    return Math.min(1, (p.endings?.length ?? 0) / endings);
+    const keys = new Set(endingKeys(designOf(story)));
+    const total = Math.max(1, keys.size);
+    const found = (p.endings ?? []).filter((e) => keys.has(e)).length;
+    return Math.min(1, found / total);
   }
   if (!story.chapters.length) return 0;
   return Math.min(1, (p.read.length + (p.read.includes(story.chapters[p.chapterIndex]?.id ?? "") ? 0 : p.chapterFraction)) / story.chapters.length);
@@ -444,12 +523,18 @@ export function setHomeKind(kind: StoryKind) {
   set({ homeKind: kind });
 }
 
-export function createStory(input: { title: string; synopsis: string; genres: string[]; tags: string[]; cover: CoverArt; mature: boolean; kind?: StoryKind }): Story {
+export function createStory(input: { title: string; synopsis: string; genres: string[]; tags: string[]; cover: CoverArt; mature: boolean; kind?: StoryKind; template?: TemplateId }): Story {
   const a = get().account!;
   const t = Date.now();
+  const kind = input.kind ?? "book";
+  let game: GameDesign | undefined;
+  if (kind === "bookgame") {
+    game = GAME_TEMPLATES[input.template ?? "vacia"]();
+    game.chapters = [blankChapter("Capítulo 1")];
+  }
   const story: Story = {
     id: uid("s-"),
-    kind: input.kind ?? "book",
+    kind,
     title: input.title.trim() || "Historia sin título",
     authorId: a.id,
     synopsis: input.synopsis.trim(),
@@ -465,9 +550,42 @@ export function createStory(input: { title: string; synopsis: string; genres: st
     chapters: [],
     fullPrice: 0,
     draft: true,
+    ...(game ? { game } : {}),
   };
   set((s) => ({ myStories: [story, ...s.myStories] }));
   return story;
+}
+
+/** Cambia una historia propia con una función pura (actualiza `updatedAt`). */
+export function patchStory(id: string, fn: (s: Story) => Story) {
+  set((st) => ({ myStories: st.myStories.map((x) => (x.id === id ? { ...fn(x), updatedAt: Date.now() } : x)) }));
+}
+
+export function updateBible(id: string, fn: (b: StoryBible) => StoryBible) {
+  patchStory(id, (s) => ({ ...s, bible: fn(s.bible ?? emptyBible()) }));
+}
+
+export function updateGame(id: string, fn: (g: GameDesign) => GameDesign) {
+  patchStory(id, (s) => ({ ...s, game: fn(designOf(s)) }));
+}
+
+/** Publica un capítulo de bookgame si no tiene errores y el anterior ya está publicado. */
+export function publishGameChapter(storyId: string, chapterId: string): boolean {
+  const story = get().myStories.find((x) => x.id === storyId);
+  if (!story) return false;
+  const d = designOf(story);
+  const can = canPublish(d, chapterId);
+  if (!can.ok) {
+    toast(can.reason ?? "Este capítulo aún no se puede publicar", { tone: "error" });
+    return false;
+  }
+  patchStory(storyId, (s) => ({
+    ...s,
+    draft: false,
+    game: { ...designOf(s), chapters: designOf(s).chapters.map((c) => (c.id === chapterId ? { ...c, published: true, publishedAt: Date.now() } : c)) },
+  }));
+  toast("¡Capítulo publicado! 🎉", { tone: "success" });
+  return true;
 }
 
 export function updateStory(id: string, patch: Partial<Story>) {

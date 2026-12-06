@@ -1,0 +1,6 @@
+/* Bookgames: reglas, fórmulas, mapa de ruta, editor de sección, jugador, dados y modo prueba. */
+.bg-cards { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; }
+.bg-card { padding: 8px 12px; border-radius: var(--r-m); background: var(--surface); border-left: 4px solid var(--text-2); font-size: 14px; }
+.bg-card.ganar, .bg-card.objeto, .bg-card.habilidad { border-left-color: #4cae7a; }
+.bg-card.perder { border-left-color: #d94b4b; }
+.bg-choice:disabled { opacity: 0.55; }

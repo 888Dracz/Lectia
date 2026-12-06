@@ -109,10 +109,11 @@ export async function bookTrainingText(meta: BookMeta, minChars = 7000): Promise
 export async function trainingText(source: string, books: Record<string, BookMeta>): Promise<{ text: string; label: string }> {
   if (source.startsWith("story:")) {
     const { storyById, progressFor, isUnlocked } = await import("../platform/store");
+    const { designOf } = await import("../platform/gamebook");
     const story = storyById(source.slice(6));
     if (story) {
       let text = "";
-      if (story.kind === "bookgame") text = (story.nodes ?? []).map((n) => n.body).join("\n\n");
+      if (story.kind === "bookgame") text = designOf(story).chapters.filter((c) => c.published).flatMap((c) => c.nodes.map((n) => n.body)).join("\n\n");
       else {
         const p = progressFor(story.id);
         // Desde el capítulo actual, solo capítulos desbloqueados.

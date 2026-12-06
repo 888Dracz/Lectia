@@ -25,7 +25,11 @@ import { HomeScreen } from "./ui/platform/HomeScreen";
 import { AuthorScreen, MeScreen, WalletScreen } from "./ui/platform/ProfileScreens";
 import { ShelfScreen } from "./ui/platform/ShelfScreen";
 import { StoryScreen } from "./ui/platform/StoryScreen";
-import { ChapterEditor, WriteScreen, WriteStoryScreen } from "./ui/platform/WriteScreens";
+import { ChapterEditor, WriteScreen } from "./ui/platform/WriteScreens";
+import { NodeEditor } from "./ui/platform/workshop/NodeEditor";
+import { PlaytestScreen } from "./ui/platform/workshop/PlaytestScreen";
+import { RouteScreen } from "./ui/platform/workshop/RouteScreen";
+import { WorkshopScreen } from "./ui/platform/workshop/WorkshopScreen";
 import { usePlatform } from "./platform/store";
 
 function useAppTheme() {
@@ -49,7 +53,7 @@ const TABS: { route: Route; label: string; icon: React.ReactNode; match: Route["
   { route: { name: "home" }, label: "Inicio", icon: <House size={22} />, match: ["home", "story", "author"] },
   { route: { name: "train" }, label: "Juegos", icon: <Dumbbell size={22} />, match: ["train", "game"] },
   { route: { name: "shelf", tab: "lectia" }, label: "Biblioteca", icon: <Library size={22} />, match: ["shelf", "library", "readingList", "notebooks", "notebook"] },
-  { route: { name: "write" }, label: "Tus historias", icon: <PenLine size={22} />, match: ["write", "writeStory", "writeChapter"] },
+  { route: { name: "write" }, label: "Tus historias", icon: <PenLine size={22} />, match: ["write", "writeStory", "writeChapter", "writeRoute", "writeNode", "playtest"] },
   { route: { name: "me" }, label: "Perfil", icon: <UserRound size={22} />, match: ["me", "wallet", "community", "profile", "progress", "settings"] },
 ];
 
@@ -139,7 +143,10 @@ export function App() {
     route.name === "readingList" ||
     route.name === "chapter" ||
     route.name === "play" ||
-    route.name === "writeChapter";
+    route.name === "writeChapter" ||
+    route.name === "writeRoute" ||
+    route.name === "writeNode" ||
+    route.name === "playtest";
 
   return (
     <div className="app">
@@ -150,7 +157,10 @@ export function App() {
       {route.name === "author" && <AuthorScreen key={route.id} id={route.id} />}
       {route.name === "shelf" && <ShelfScreen tab={route.tab} />}
       {route.name === "write" && <WriteScreen />}
-      {route.name === "writeStory" && <WriteStoryScreen key={route.id} id={route.id} />}
+      {route.name === "writeStory" && <WorkshopScreen key={route.id} id={route.id} tab={route.tab} />}
+      {route.name === "writeRoute" && <RouteScreen key={`${route.id}-${route.chapterId}`} id={route.id} chapterId={route.chapterId} />}
+      {route.name === "writeNode" && <NodeEditor key={`${route.id}-${route.chapterId}-${route.nodeId}`} id={route.id} chapterId={route.chapterId} nodeId={route.nodeId} />}
+      {route.name === "playtest" && <PlaytestScreen key={`${route.id}-${route.chapterId}`} id={route.id} chapterId={route.chapterId} />}
       {route.name === "writeChapter" && <ChapterEditor key={`${route.id}-${route.chapterId}`} id={route.id} chapterId={route.chapterId} />}
       {route.name === "me" && <MeScreen />}
       {route.name === "wallet" && <WalletScreen />}

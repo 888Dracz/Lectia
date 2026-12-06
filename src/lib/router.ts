@@ -10,8 +10,11 @@ export type Route =
   | { name: "author"; id: string }
   | { name: "shelf"; tab: ShelfTab }
   | { name: "write" }
-  | { name: "writeStory"; id: string }
+  | { name: "writeStory"; id: string; tab?: WorkshopTab }
   | { name: "writeChapter"; id: string; chapterId: string }
+  | { name: "writeRoute"; id: string; chapterId: string }
+  | { name: "writeNode"; id: string; chapterId: string; nodeId: string }
+  | { name: "playtest"; id: string; chapterId: string }
   | { name: "me" }
   | { name: "wallet" }
   | { name: "library" }
@@ -27,6 +30,9 @@ export type Route =
   | { name: "readingList" };
 
 export type ShelfTab = "lectia" | "history";
+
+export type WorkshopTab = "capitulos" | "reglas" | "personajes" | "mundo" | "mapa" | "cronologia" | "trama";
+export const WORKSHOP_TABS: WorkshopTab[] = ["capitulos", "reglas", "personajes", "mundo", "mapa", "cronologia", "trama"];
 
 export type CommunityTab = "league" | "friends" | "feed";
 
@@ -53,7 +59,13 @@ export function parseHash(hash: string): Route {
       return { name: "shelf", tab: parts[1] === "historial" ? "history" : "lectia" };
     case "escribir":
       if (!parts[1]) return { name: "write" };
-      return parts[2] === "cap" && parts[3] ? { name: "writeChapter", id: parts[1], chapterId: parts[3] } : { name: "writeStory", id: parts[1] };
+      if (parts[2] === "cap" && parts[3]) return { name: "writeChapter", id: parts[1], chapterId: parts[3] };
+      if (parts[2] === "ruta" && parts[3]) {
+        return parts[4] ? { name: "writeNode", id: parts[1], chapterId: parts[3], nodeId: parts[4] } : { name: "writeRoute", id: parts[1], chapterId: parts[3] };
+      }
+      if (parts[2] === "probar" && parts[3]) return { name: "playtest", id: parts[1], chapterId: parts[3] };
+      if (parts[2] && (WORKSHOP_TABS as string[]).includes(parts[2])) return { name: "writeStory", id: parts[1], tab: parts[2] as WorkshopTab };
+      return { name: "writeStory", id: parts[1] };
     case "yo":
       return parts[1] === "dracmas" ? { name: "wallet" } : { name: "me" };
     case "leer":
@@ -98,7 +110,13 @@ export function routeToHash(r: Route): string {
     case "write":
       return "#/escribir";
     case "writeStory":
-      return `#/escribir/${encodeURIComponent(r.id)}`;
+      return r.tab ? `#/escribir/${encodeURIComponent(r.id)}/${r.tab}` : `#/escribir/${encodeURIComponent(r.id)}`;
+    case "writeRoute":
+      return `#/escribir/${encodeURIComponent(r.id)}/ruta/${encodeURIComponent(r.chapterId)}`;
+    case "writeNode":
+      return `#/escribir/${encodeURIComponent(r.id)}/ruta/${encodeURIComponent(r.chapterId)}/${encodeURIComponent(r.nodeId)}`;
+    case "playtest":
+      return `#/escribir/${encodeURIComponent(r.id)}/probar/${encodeURIComponent(r.chapterId)}`;
     case "writeChapter":
       return `#/escribir/${encodeURIComponent(r.id)}/cap/${encodeURIComponent(r.chapterId)}`;
     case "me":

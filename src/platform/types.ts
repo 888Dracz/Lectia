@@ -1,6 +1,9 @@
 // Tipos de la plataforma de lectura de Lectia: historias publicadas por la
 // comunidad (novelas por capítulos y bookgames), cuentas, Dracmas y social.
 
+import type { StoryBible } from "./bible";
+import type { GameDesign, PlayState } from "./gamebook";
+
 export type StoryKind = "book" | "bookgame";
 export type AccountRole = "reader" | "writer";
 
@@ -51,8 +54,12 @@ export interface Story {
   likes: number;
   /** Capítulos (book). */
   chapters: Chapter[];
-  /** Nodos del juego (bookgame); el primero es el inicio. */
+  /** Nodos del juego (bookgames de ejemplo antiguos); el primero es el inicio. Ver `designOf`. */
   nodes?: GameNode[];
+  /** Taller: personajes, mundo, mapa, cronología y trama (novelas y bookgames). */
+  bible?: StoryBible;
+  /** Solo bookgames: reglas y capítulos con secciones. */
+  game?: GameDesign;
   /** Precio para desbloquear el libro completo (0 = no se vende completo). */
   fullPrice: number;
   /** Borrador: solo lo ve su autor. */
@@ -125,6 +132,8 @@ export interface StoryProgress {
   /** Para bookgames: nodos recorridos y finales alcanzados. */
   path?: string[];
   endings?: string[];
+  /** Estado de juego del motor (estadísticas, inventario, sección actual). */
+  game?: PlayState;
   startedAt: number;
   lastAt: number;
   finishedAt?: number;

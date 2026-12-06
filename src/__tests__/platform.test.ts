@@ -15,8 +15,22 @@ describe("rutas de la plataforma", () => {
       { name: "home" }, { name: "story", id: "x" }, { name: "chapter", id: "x", index: 2 }, { name: "play", id: "y" },
       { name: "author", id: "a" }, { name: "shelf", tab: "history" }, { name: "shelf", tab: "lectia" }, { name: "library" },
       { name: "write" }, { name: "writeStory", id: "s" }, { name: "writeChapter", id: "s", chapterId: "c" }, { name: "me" }, { name: "wallet" },
+      { name: "writeStory", id: "s", tab: "capitulos" }, { name: "writeStory", id: "s", tab: "reglas" }, { name: "writeStory", id: "s", tab: "personajes" },
+      { name: "writeStory", id: "s", tab: "mundo" }, { name: "writeStory", id: "s", tab: "mapa" }, { name: "writeStory", id: "s", tab: "cronologia" },
+      { name: "writeStory", id: "s", tab: "trama" },
+      { name: "writeRoute", id: "s", chapterId: "cap 1" }, { name: "writeNode", id: "s", chapterId: "c1", nodeId: "n/1" },
+      { name: "playtest", id: "s", chapterId: "c1" },
     ];
     for (const r of routes) expect(parseHash(routeToHash(r))).toEqual(r);
+  });
+
+  it("rutas del taller", () => {
+    expect(routeToHash({ name: "writeStory", id: "s" })).toBe("#/escribir/s");
+    expect(routeToHash({ name: "writeStory", id: "s", tab: "mapa" })).toBe("#/escribir/s/mapa");
+    expect(routeToHash({ name: "writeRoute", id: "s", chapterId: "c" })).toBe("#/escribir/s/ruta/c");
+    expect(routeToHash({ name: "writeNode", id: "s", chapterId: "c", nodeId: "n" })).toBe("#/escribir/s/ruta/c/n");
+    expect(routeToHash({ name: "playtest", id: "s", chapterId: "c" })).toBe("#/escribir/s/probar/c");
+    expect(parseHash("#/escribir/s/inexistente")).toEqual({ name: "writeStory", id: "s" });
   });
 });
 

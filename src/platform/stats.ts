@@ -1,5 +1,6 @@
 // Estadísticas de rol del perfil (gráfico de radar). Son funciones puras: reciben
 // números agregados, para poder calcularlas igual en el servidor más adelante.
+import { designOf, totalNodes } from "./gamebook";
 import type { Story, StoryProgress } from "./types";
 
 export interface StatAxis {
@@ -78,7 +79,7 @@ export function readerStats(i: ReaderInput): StatAxis[] {
   const fraction = (p: StoryProgress) => {
     const s = i.stories[p.storyId];
     if (!s) return 0;
-    if (s.kind === "bookgame") return p.endings?.length ? 1 : Math.min(0.9, (p.path?.length ?? 0) / Math.max(3, (s.nodes?.length ?? 1) / 2));
+    if (s.kind === "bookgame") return p.endings?.length ? 1 : Math.min(0.9, (p.path?.length ?? 0) / Math.max(3, totalNodes(designOf(s)) / 2));
     const total = Math.max(1, s.chapters.length);
     return (p.read.length + p.chapterFraction) / total;
   };

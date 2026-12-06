@@ -3,13 +3,14 @@
 import { ArrowLeft, BookmarkCheck, BookmarkPlus, Check, Eye, FolderPlus, Gamepad2, Heart, List, Lock, Play, Share2 } from "lucide-react";
 import { useState } from "react";
 import { goBack, navigate } from "../../lib/router";
+import { endingCount } from "../../platform/gamebook";
 import { genreLabel } from "../../platform/seed";
 import {
   authorOf,
   createCollection,
   donate,
   isUnlocked,
-  startBookgame,
+  startGame,
   storyById,
   storyFraction,
   toggleFollow,
@@ -66,7 +67,7 @@ export function StoryScreen({ id }: { id: string }) {
 
   const primary = () => {
     if (story.kind === "bookgame") {
-      if (!p?.path?.length) startBookgame(story);
+      if (!p?.game) startGame(story);
       navigate({ name: "play", id: story.id });
     } else read(p ? p.chapterIndex : 0);
   };
@@ -108,7 +109,7 @@ export function StoryScreen({ id }: { id: string }) {
             </span>
           ) : (
             <span>
-              <Gamepad2 size={15} /> {story.nodes?.filter((n) => n.ending).length ?? 0} <small>finales</small>
+              <Gamepad2 size={15} /> {endingCount(story)} <small>finales</small>
             </span>
           )}
         </div>
