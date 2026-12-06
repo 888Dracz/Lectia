@@ -1,5 +1,6 @@
 // Pestaña "Cuadernos": todos los cuadernos de notas (uno por libro) y la
 // frase del día, rescatada de lo que fuiste subrayando.
+import { LibraryTabs } from "../platform/ShelfScreen";
 import { Image as ImageIcon, NotebookText, Plus, Quote } from "lucide-react";
 import { useMemo, useState } from "react";
 import { navigate } from "../../lib/router";
@@ -64,6 +65,7 @@ export function NotebooksScreen() {
           </button>
         )}
       </header>
+      <LibraryTabs active="notebooks" />
 
       {quote && quoteBook && (
         <div className="qotd">

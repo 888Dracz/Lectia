@@ -1,3 +1,4 @@
+import { LibraryTabs } from "../platform/ShelfScreen";
 import {
   ArrowDownUp,
   BookOpen,
@@ -162,7 +163,7 @@ export function LibraryScreen() {
           <>
             <div>
               <div className="lib-greeting">{greeting()} ✨</div>
-              <h1 className="screen-title">Tu biblioteca</h1>
+              <h1 className="screen-title">Biblioteca</h1>
             </div>
             <div className="row" style={{ gap: 6 }}>
               {all.length > 0 && (
@@ -177,6 +178,8 @@ export function LibraryScreen() {
           </>
         )}
       </header>
+      <LibraryTabs active="files" />
+      <p className="faint small lib-private">🔒 Tus archivos se guardan solo en este teléfono. Lectia no los sube ni guarda información de ellos.</p>
 
       {all.length > 0 && !searching && (
         <div className="lib-stats">

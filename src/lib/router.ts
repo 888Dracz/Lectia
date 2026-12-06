@@ -3,6 +3,17 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 export type Route =
+  | { name: "home"; q?: string }
+  | { name: "story"; id: string }
+  | { name: "chapter"; id: string; index: number }
+  | { name: "play"; id: string }
+  | { name: "author"; id: string }
+  | { name: "shelf"; tab: ShelfTab }
+  | { name: "write" }
+  | { name: "writeStory"; id: string }
+  | { name: "writeChapter"; id: string; chapterId: string }
+  | { name: "me" }
+  | { name: "wallet" }
   | { name: "library" }
   | { name: "reader"; bookId: string }
   | { name: "train" }
@@ -15,6 +26,8 @@ export type Route =
   | { name: "notebook"; bookId: string }
   | { name: "readingList" };
 
+export type ShelfTab = "lectia" | "history";
+
 export type CommunityTab = "league" | "friends" | "feed";
 
 const COMMUNITY_TABS: Record<string, CommunityTab> = { liga: "league", amigos: "friends", novedades: "feed" };
@@ -23,6 +36,26 @@ const COMMUNITY_SLUGS: Record<CommunityTab, string> = { league: "liga", friends:
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
   switch (parts[0]) {
+    case "":
+    case undefined:
+      return { name: "home" };
+    case "buscar":
+      return { name: "home", q: parts[1] ?? "" };
+    case "historia":
+      if (!parts[1]) return { name: "home" };
+      return parts[2] === "cap" ? { name: "chapter", id: parts[1], index: Math.max(0, Number(parts[3]) || 0) } : { name: "story", id: parts[1] };
+    case "jugar":
+      return parts[1] ? { name: "play", id: parts[1] } : { name: "home" };
+    case "autor":
+      return parts[1] ? { name: "author", id: parts[1] } : { name: "home" };
+    case "biblioteca":
+      if (parts[1] === "archivos") return { name: "library" };
+      return { name: "shelf", tab: parts[1] === "historial" ? "history" : "lectia" };
+    case "escribir":
+      if (!parts[1]) return { name: "write" };
+      return parts[2] === "cap" && parts[3] ? { name: "writeChapter", id: parts[1], chapterId: parts[3] } : { name: "writeStory", id: parts[1] };
+    case "yo":
+      return parts[1] === "dracmas" ? { name: "wallet" } : { name: "me" };
     case "leer":
       return parts[1] ? { name: "reader", bookId: parts[1] } : { name: "library" };
     case "entrenar":
@@ -42,12 +75,36 @@ export function parseHash(hash: string): Route {
     case "por-leer":
       return { name: "readingList" };
     default:
-      return { name: "library" };
+      return { name: "home" };
   }
 }
 
 export function routeToHash(r: Route): string {
   switch (r.name) {
+    case "home":
+      return r.q !== undefined ? `#/buscar/${encodeURIComponent(r.q)}` : "#/";
+    case "story":
+      return `#/historia/${encodeURIComponent(r.id)}`;
+    case "chapter":
+      return `#/historia/${encodeURIComponent(r.id)}/cap/${r.index}`;
+    case "play":
+      return `#/jugar/${encodeURIComponent(r.id)}`;
+    case "author":
+      return `#/autor/${encodeURIComponent(r.id)}`;
+    case "shelf":
+      return r.tab === "history" ? "#/biblioteca/historial" : "#/biblioteca";
+    case "library":
+      return "#/biblioteca/archivos";
+    case "write":
+      return "#/escribir";
+    case "writeStory":
+      return `#/escribir/${encodeURIComponent(r.id)}`;
+    case "writeChapter":
+      return `#/escribir/${encodeURIComponent(r.id)}/cap/${encodeURIComponent(r.chapterId)}`;
+    case "me":
+      return "#/yo";
+    case "wallet":
+      return "#/yo/dracmas";
     case "reader":
       return `#/leer/${encodeURIComponent(r.bookId)}`;
     case "train":
@@ -84,6 +141,10 @@ export function useRoute(): Route {
 }
 
 const isTopLevel = (r: Route) =>
+  (r.name === "home" && r.q === undefined) ||
+  r.name === "shelf" ||
+  r.name === "write" ||
+  r.name === "me" ||
   r.name === "library" || r.name === "notebooks" || r.name === "train" || r.name === "community" || r.name === "progress" || r.name === "settings";
 
 /** Navega. Entre pestañas reemplaza el historial; hacia adentro lo apila. */
@@ -100,7 +161,7 @@ export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
 }
 
 /** Vuelve atrás dentro de la app; si se entró directo, va al destino por defecto. */
-export function goBack(fallback: Route = { name: "library" }): void {
+export function goBack(fallback: Route = { name: "home" }): void {
   if (window.history.state?.campanitaFrom) window.history.back();
   else navigate(fallback, { replace: true });
 }
