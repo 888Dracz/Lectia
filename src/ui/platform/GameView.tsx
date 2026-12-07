@@ -17,6 +17,8 @@ const ENDING = {
 } as const;
 
 const OPS: Record<string, string> = { "<": "<", "<=": "≤", ">": ">", ">=": "≥", "==": "=", "!=": "≠" };
+/** En un fallo se muestra la comparación que sí se cumple (10 < 12), para que no se lea como un éxito. */
+const NOT_OPS: Record<string, string> = { "<": "≥", "<=": ">", ">": "≤", ">=": "<", "==": "≠", "!=": "=" };
 
 export interface GameViewProps {
   design: GameDesign;
@@ -328,7 +330,7 @@ function DiceModal({ roll, onClose }: { roll: Roll; onClose: () => void }) {
                 <b>{Math.round(roll.total * 100) / 100}</b>
                 {roll.op && roll.target !== null && (
                   <>
-                    <span>{OPS[roll.op] ?? roll.op}</span>
+                    <span>{(roll.success ? OPS : NOT_OPS)[roll.op] ?? roll.op}</span>
                     <b>{Math.round(roll.target * 100) / 100}</b>
                   </>
                 )}
