@@ -439,7 +439,8 @@ function SkillEffect({ design, initial, onDesign, onSubmit }: { design: GameDesi
   const [remove, setRemove] = useState(init?.remove ?? false);
   const [q, setQ] = useState("");
   const [creating, setCreating] = useState(false);
-  const [draft, setDraft] = useState<SkillDef>(() => emptySkill(design));
+  const [draft, setDraftRaw] = useState<SkillDef>(() => emptySkill(design));
+  const setDraft = (x: SkillDef) => setDraftRaw({ ...x, id: slugId(x.name || "nueva habilidad", design.skills.map((s) => s.id)) });
   const list = useMemo(() => design.skills.filter((s) => (s.name + s.id).toLowerCase().includes(q.toLowerCase())), [design.skills, q]);
   const create = () => {
     const id = slugId(draft.name, design.skills.map((s) => s.id));
@@ -473,7 +474,7 @@ function SkillEffect({ design, initial, onDesign, onSubmit }: { design: GameDesi
       {onDesign && !remove && (
         <>
           {!creating ? (
-            <button type="button" className="btn btn-outline btn-block" onClick={() => { setCreating(true); setDraft((d) => ({ ...d, name: q })); }}>
+            <button type="button" className="btn btn-outline btn-block" onClick={() => { setCreating(true); setDraft({ ...draft, name: q }); }}>
               <Plus size={16} /> Crear nueva aquí
             </button>
           ) : (
@@ -502,7 +503,8 @@ function ItemEffect({ design, initial, onDesign, onSubmit }: { design: GameDesig
   const [qty, setQty] = useState(Math.abs(init?.qty ?? 1) || 1);
   const [q, setQ] = useState("");
   const [creating, setCreating] = useState(false);
-  const [draft, setDraft] = useState<ItemDef>(() => emptyItem(design));
+  const [draft, setDraftRaw] = useState<ItemDef>(() => emptyItem(design));
+  const setDraft = (x: ItemDef) => setDraftRaw({ ...x, id: slugId(x.name || "nuevo objeto", design.items.map((s) => s.id)) });
   const list = useMemo(() => design.items.filter((s) => (s.name + s.id).toLowerCase().includes(q.toLowerCase())), [design.items, q]);
   const signed = remove ? -qty : qty;
   const create = () => {
@@ -547,7 +549,7 @@ function ItemEffect({ design, initial, onDesign, onSubmit }: { design: GameDesig
       {onDesign && !remove && (
         <>
           {!creating ? (
-            <button type="button" className="btn btn-outline btn-block" onClick={() => { setCreating(true); setDraft((d) => ({ ...d, name: q })); }}>
+            <button type="button" className="btn btn-outline btn-block" onClick={() => { setCreating(true); setDraft({ ...draft, name: q }); }}>
               <Plus size={16} /> Crear nuevo aquí
             </button>
           ) : (

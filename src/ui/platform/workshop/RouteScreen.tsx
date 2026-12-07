@@ -1,5 +1,5 @@
 // Mapa de ruta de un capítulo: grafo de secciones, revisión de problemas y publicación.
-import { ArrowLeft, CheckCircle2, ChevronDown, ChevronUp, List, Map as MapIcon, Play, Plus, TriangleAlert, UploadCloud, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronDown, ChevronUp, List, Map as MapIcon, Play, Plus, TriangleAlert, ZoomIn, ZoomOut } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "../../../lib/router";
 import {
@@ -48,7 +48,7 @@ export function RouteScreen({ id, chapterId }: { id: string; chapterId: string }
     if (fitted.current || !scroller.current || !W) return;
     fitted.current = true;
     const cw = scroller.current.clientWidth;
-    if (cw && W > cw) setZoom(Math.max(0.55, Math.floor((cw / W) * 20) / 20));
+    if (cw && W > cw) setZoom(Math.max(0.8, Math.floor((cw / W) * 20) / 20));
   }, [W]);
 
   if (!story || !d || !chapter || !layout) {
@@ -299,7 +299,7 @@ export function RouteScreen({ id, chapterId }: { id: string; chapterId: string }
             </span>
           ) : (
             <button className="btn btn-primary grow" disabled={!can.ok} onClick={() => publishGameChapter(id, chapterId)}>
-              <UploadCloud size={17} /> Publicar capítulo
+              Publicar capítulo
             </button>
           )}
         </div>
