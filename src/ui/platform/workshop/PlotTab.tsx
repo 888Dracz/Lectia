@@ -8,6 +8,7 @@ import { confirmDialog } from "../../components/Dialog";
 import { Sheet } from "../../components/Sheet";
 import { Bar, Segmented } from "../../components/controls";
 import { ColorRow, chapterList, EmptyState, Lbl, MultiPick, useStoryBible } from "./BibleKit";
+import { Icon } from "../../icons";
 
 const NOTE_COLORS = ["#ffe58a", "#ffb4c8", "#a9e5bb", "#a8d4ff", "#d9c2ff", "#ffcfa0"];
 
@@ -58,7 +59,7 @@ function Outline({ storyId }: { storyId: string }) {
 
       {!beats.length ? (
         <EmptyState
-          emoji="🧭"
+          emoji="compass"
           title={bible.structure === "libre" ? "Escaleta libre" : "Sin beats"}
           text="Elige una estructura arriba (Tres actos, Viaje del héroe…) para tener una guía, o crea tus propios beats."
           action={<button className="btn btn-primary" onClick={() => { const b: Beat = { id: uid("b-"), title: "", hint: "", notes: "", chapterIds: [], done: false }; updateBible(storyId, (x) => ({ ...x, beats: [...x.beats, b] })); setOpen(b.id); }}><Plus size={16} /> Añadir beat</button>}
@@ -90,7 +91,7 @@ function Outline({ storyId }: { storyId: string }) {
                 )}
                 {isOpen && (
                   <div className="pl-beat-body">
-                    {b.hint && <p className="faint small">💡 {b.hint}</p>}
+                    {b.hint && <p className="faint small"> {b.hint}</p>}
                     <Lbl>Título</Lbl>
                     <input className="input" value={b.title} onChange={(e) => setBeat(b.id, { title: e.target.value })} />
                     <Lbl>Notas</Lbl>
@@ -136,12 +137,12 @@ function Ideas({ storyId }: { storyId: string }) {
         <Plus size={16} /> Nueva idea
       </button>
       {!notes.length ? (
-        <EmptyState emoji="💡" title="Tu tablero está en blanco" text="Apunta aquí ideas sueltas, giros, frases o dudas. Fija con 📌 las más importantes." />
+        <EmptyState emoji="lightbulb" title="Tu tablero está en blanco" text="Apunta aquí ideas sueltas, giros, frases o dudas. Fija con el chincheta las más importantes." />
       ) : (
         <div className="pl-board">
           {notes.map((n, i) => (
             <button key={n.id} className={`pl-note ${n.pinned ? "pinned" : ""}`} style={{ background: n.color, transform: `rotate(${((i % 5) - 2) * 0.8}deg)` }} onClick={() => setEditId(n.id)}>
-              {n.pinned && <span className="pl-pin" aria-label="Fijada">📌</span>}
+              {n.pinned && <span className="pl-pin" aria-label="Fijada"><Icon name="pin" size={14} /></span>}
               <span>{n.text || "…"}</span>
             </button>
           ))}

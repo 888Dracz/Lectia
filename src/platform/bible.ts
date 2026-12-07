@@ -162,7 +162,7 @@ export const ROLE_LABEL: Record<CharRole, string> = {
 
 export function emptyCharacter(id: string, name = ""): CharacterSheet {
   return {
-    id, name, aliases: [], role: "secundario", avatar: "🙂", color: "#6c58e0", age: "", appearance: "", personality: "",
+    id, name, aliases: [], role: "secundario", avatar: "smile", color: "#6c58e0", age: "", appearance: "", personality: "",
     goal: "", flaw: "", arc: "", backstory: "", notes: "", faction: "", fields: [], evolution: [],
   };
 }
@@ -239,16 +239,16 @@ export function beatsFor(structure: StructureId, newId: (i: number) => string): 
 // --- Mundo ---------------------------------------------------------------------
 
 export const WORLD_CATEGORIES: { id: WorldCategory; label: string; emoji: string; prompts: string[] }[] = [
-  { id: "facciones", label: "Facciones", emoji: "🏴", prompts: ["¿Qué quiere esta facción y por qué?", "¿Quién la lidera y cómo llegó ahí?", "¿Quiénes son sus aliados y sus enemigos?", "¿Qué secreto no quiere que se sepa?"] },
-  { id: "magia", label: "Magia", emoji: "✨", prompts: ["¿De dónde sale el poder?", "¿Qué cuesta usarla?", "¿Quién no puede usarla?", "¿Qué está prohibido?", "¿Cómo se aprende?"] },
-  { id: "religion", label: "Religión", emoji: "🕯️", prompts: ["¿Qué creen sobre el origen del mundo?", "¿Qué rituales o fiestas tienen?", "¿Quién interpreta lo sagrado?", "¿Qué pasa con quien duda?"] },
-  { id: "cultura", label: "Cultura", emoji: "🎭", prompts: ["¿Cómo se saludan y qué es de mala educación?", "¿Qué comen y qué celebran?", "¿Qué valoran más: honor, riqueza, familia…?", "¿Cómo se visten y por qué?"] },
-  { id: "historia", label: "Historia", emoji: "📜", prompts: ["¿Qué evento marcó a este mundo?", "¿Quién ganó y quién cuenta la historia?", "¿Qué se olvidó a propósito?", "¿Cómo influye en el presente de la trama?"] },
-  { id: "criaturas", label: "Criaturas", emoji: "🐉", prompts: ["¿Dónde vive y de qué se alimenta?", "¿Es peligrosa o útil para las personas?", "¿Qué dicen las leyendas y qué es verdad?", "¿Cómo se la vence o se la domestica?"] },
-  { id: "objetos", label: "Objetos", emoji: "🗝️", prompts: ["¿Quién lo hizo y para qué?", "¿Qué poder o valor tiene?", "¿Qué precio se paga por usarlo?", "¿Dónde está ahora y quién lo busca?"] },
-  { id: "idiomas", label: "Idiomas", emoji: "🗣️", prompts: ["¿Quién lo habla y dónde?", "¿Cómo suena? ¿Hay sonidos o palabras típicas?", "¿Tiene escritura propia?", "¿Qué frases o saludos comunes existen?"] },
-  { id: "reglas", label: "Reglas del mundo", emoji: "⚖️", prompts: ["¿Qué es posible aquí que no lo es en nuestro mundo?", "¿Qué leyes naturales o sociales no se pueden romper?", "¿Qué pasa si alguien las rompe?"] },
-  { id: "glosario", label: "Glosario", emoji: "📚", prompts: ["¿Qué palabra inventada o especial es?", "¿Cómo la usan los personajes?", "¿Tiene un origen o una historia?"] },
+  { id: "facciones", label: "Facciones", emoji: "flag", prompts: ["¿Qué quiere esta facción y por qué?", "¿Quién la lidera y cómo llegó ahí?", "¿Quiénes son sus aliados y sus enemigos?", "¿Qué secreto no quiere que se sepa?"] },
+  { id: "magia", label: "Magia", emoji: "sparkles", prompts: ["¿De dónde sale el poder?", "¿Qué cuesta usarla?", "¿Quién no puede usarla?", "¿Qué está prohibido?", "¿Cómo se aprende?"] },
+  { id: "religion", label: "Religión", emoji: "lamp", prompts: ["¿Qué creen sobre el origen del mundo?", "¿Qué rituales o fiestas tienen?", "¿Quién interpreta lo sagrado?", "¿Qué pasa con quien duda?"] },
+  { id: "cultura", label: "Cultura", emoji: "drama", prompts: ["¿Cómo se saludan y qué es de mala educación?", "¿Qué comen y qué celebran?", "¿Qué valoran más: honor, riqueza, familia…?", "¿Cómo se visten y por qué?"] },
+  { id: "historia", label: "Historia", emoji: "scroll", prompts: ["¿Qué evento marcó a este mundo?", "¿Quién ganó y quién cuenta la historia?", "¿Qué se olvidó a propósito?", "¿Cómo influye en el presente de la trama?"] },
+  { id: "criaturas", label: "Criaturas", emoji: "wand-sparkles", prompts: ["¿Dónde vive y de qué se alimenta?", "¿Es peligrosa o útil para las personas?", "¿Qué dicen las leyendas y qué es verdad?", "¿Cómo se la vence o se la domestica?"] },
+  { id: "objetos", label: "Objetos", emoji: "key", prompts: ["¿Quién lo hizo y para qué?", "¿Qué poder o valor tiene?", "¿Qué precio se paga por usarlo?", "¿Dónde está ahora y quién lo busca?"] },
+  { id: "idiomas", label: "Idiomas", emoji: "megaphone", prompts: ["¿Quién lo habla y dónde?", "¿Cómo suena? ¿Hay sonidos o palabras típicas?", "¿Tiene escritura propia?", "¿Qué frases o saludos comunes existen?"] },
+  { id: "reglas", label: "Reglas del mundo", emoji: "scale", prompts: ["¿Qué es posible aquí que no lo es en nuestro mundo?", "¿Qué leyes naturales o sociales no se pueden romper?", "¿Qué pasa si alguien las rompe?"] },
+  { id: "glosario", label: "Glosario", emoji: "library", prompts: ["¿Qué palabra inventada o especial es?", "¿Cómo la usan los personajes?", "¿Tiene un origen o una historia?"] },
 ];
 
 export const RELATION_STYLES: Record<RelationType, { label: string; color: string; dashed: boolean }> = {
@@ -346,16 +346,16 @@ export function relationGraphLayout(chars: CharacterSheet[], relations: Relation
 
 export const KM_PER_DAY: Record<TravelMode, number> = { pie: 30, caballo: 60, carro: 40, barco: 120, vuelo: 500, magia: 0 };
 export const TRAVEL_LABEL: Record<TravelMode, { label: string; emoji: string; verb: string }> = {
-  pie: { label: "A pie", emoji: "🚶", verb: "a pie" },
-  caballo: { label: "A caballo", emoji: "🐎", verb: "a caballo" },
-  carro: { label: "En carro", emoji: "🛒", verb: "en carro" },
-  barco: { label: "En barco", emoji: "⛵", verb: "en barco" },
-  vuelo: { label: "Volando", emoji: "🦅", verb: "volando" },
-  magia: { label: "Con magia", emoji: "🌀", verb: "por arte de magia" },
+  pie: { label: "A pie", emoji: "footprints", verb: "a pie" },
+  caballo: { label: "A caballo", emoji: "gauge", verb: "a caballo" },
+  carro: { label: "En carro", emoji: "shopping-cart", verb: "en carro" },
+  barco: { label: "En barco", emoji: "sailboat", verb: "en barco" },
+  vuelo: { label: "Volando", emoji: "bird", verb: "volando" },
+  magia: { label: "Con magia", emoji: "wind", verb: "por arte de magia" },
 };
 
 export const PLACE_EMOJI: Record<PlaceKind, string> = {
-  ciudad: "🏙️", pueblo: "🏘️", castillo: "🏰", bosque: "🌲", montaña: "⛰️", río: "🏞️", mar: "🌊", desierto: "🏜️", ruina: "🏚️", templo: "⛩️", cueva: "🕳️", otro: "📍",
+  ciudad: "building-2", pueblo: "house", castillo: "castle", bosque: "tree-pine", montaña: "mountain", río: "trees", mar: "waves", desierto: "sun", ruina: "house", templo: "landmark", cueva: "circle", otro: "map-pin",
 };
 
 export function pathKm(bible: Pick<StoryBible, "places" | "kmPer100">, path: MapPath): number {

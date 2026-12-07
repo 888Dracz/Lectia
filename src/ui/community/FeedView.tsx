@@ -42,7 +42,7 @@ export function FeedView() {
           <Loading />
         )
       ) : feed.length === 0 ? (
-        <EmptyNote emoji="📰" title="Aún no hay novedades">
+        <EmptyNote emoji="newspaper" title="Aún no hay novedades">
           Aquí verás los libros que terminan y recomiendan tus amigos, sus citas favoritas, rachas y logros.
         </EmptyNote>
       ) : (

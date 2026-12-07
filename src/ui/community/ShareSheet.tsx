@@ -18,7 +18,7 @@ const useShare = create<{ target: Target | null }>(() => ({ target: null }));
 export function openShare(target: Target = { kind: "pick" }) {
   if (!useCommunity.getState().profile) {
     toast("Crea tu perfil en Comunidad para compartir con tus amigos", {
-      icon: "👋",
+      icon: "hand",
       action: { label: "Crear", run: () => navigate({ name: "community", tab: "feed" }) },
     });
     return;

@@ -53,7 +53,7 @@ export function useReadingSession(bookId: string | undefined, activeExternally: 
       window.removeEventListener("keydown", mark);
       document.removeEventListener("visibilitychange", onVis);
       flush();
-      if (a.sessionMs >= 60000) toast(`Sesión de lectura: ${formatDuration(a.sessionMs)}`, { icon: "📖" });
+      if (a.sessionMs >= 60000) toast(`Sesión de lectura: ${formatDuration(a.sessionMs)}`, { icon: "book-open" });
       a.sessionMs = 0;
     };
   }, [bookId]);

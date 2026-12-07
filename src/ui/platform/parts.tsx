@@ -7,6 +7,7 @@ import { genreLabel } from "../../platform/seed";
 import { authorOf, storyFraction, usePlatform } from "../../platform/store";
 import type { StatAxis } from "../../platform/stats";
 import type { CoverArt, Story } from "../../platform/types";
+import { Icon } from "../icons";
 
 export function compact(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 2).replace(".", ",")} M`;
@@ -19,7 +20,7 @@ export function StoryCover({ story, size = "m" }: { story: Pick<Story, "title" |
   const c = story.cover;
   return (
     <div className={`scover scover-${size} scover-${c.style}`} style={{ background: `linear-gradient(160deg, ${c.from}, ${c.to})` }} aria-hidden>
-      <span className="scover-emoji">{c.emoji}</span>
+      <span className="scover-emoji"><Icon name={c.emoji} /></span>
       <span className="scover-title">{story.title}</span>
       {size !== "s" && <span className="scover-author">{author?.name ?? ""}</span>}
       {story.kind === "bookgame" && (
@@ -174,7 +175,7 @@ export function ProgressLine({ value }: { value: number }) {
 export function UserAvatar({ avatar, color, size = 44 }: { avatar: string; color: string; size?: number }) {
   return (
     <span className="avatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.52), ["--av" as string]: color }} aria-hidden>
-      {avatar}
+      <Icon name={avatar} />
     </span>
   );
 }

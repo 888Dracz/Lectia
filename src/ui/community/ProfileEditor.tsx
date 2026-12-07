@@ -8,11 +8,12 @@ import { toast } from "../../store/ui";
 import { Range, Switch } from "../components/controls";
 import { Sheet } from "../components/Sheet";
 import { Avatar } from "./parts";
+import { Icon } from "../icons";
 
 const EMPTY: ProfileInput = {
   username: "",
   display_name: "",
-  avatar: "📚",
+  avatar: "library",
   color: "gold",
   bio: "",
   genres: [],
@@ -71,7 +72,7 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
     setSaving(true);
     try {
       const saved = await saveProfile(form);
-      toast(creating ? "¡Bienvenida/o a la comunidad!" : "Perfil guardado", { tone: "success", icon: creating ? "🎉" : undefined });
+      toast(creating ? "¡Bienvenida/o a la comunidad!" : "Perfil guardado", { tone: "success", icon: creating ? "party-popper" : undefined });
       onSaved?.(saved);
       onClose();
     } catch (e) {
@@ -91,7 +92,7 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
         <div className="pe-avatars">
           {AVATARS.map((a) => (
             <button key={a} type="button" className={`pe-avatar ${form.avatar === a ? "active" : ""}`} onClick={() => patch({ avatar: a })} aria-label={`Avatar ${a}`}>
-              {a}
+              <Icon name={a} />
             </button>
           ))}
         </div>
@@ -164,7 +165,7 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
                   else toast(`Puedes elegir hasta ${MAX_GENRES} géneros`);
                 }}
               >
-                {g.emoji} {g.id}
+                <Icon name={g.emoji} /> {g.id}
               </button>
             );
           })}
@@ -209,7 +210,7 @@ export function ProfileEditor({ open, profile, onClose, onSaved }: { open: boole
               className={`chip ${form.reading_moment === m.id ? "active" : ""}`}
               onClick={() => patch({ reading_moment: form.reading_moment === m.id ? "" : m.id })}
             >
-              {m.emoji} {m.label}
+              <Icon name={m.emoji} /> {m.label}
             </button>
           ))}
         </div>

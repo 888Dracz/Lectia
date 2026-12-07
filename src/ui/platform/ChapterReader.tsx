@@ -139,7 +139,7 @@ export function ChapterReader({ id, index }: { id: string; index: number }) {
                   {isUnlocked(story, next, state) ? "Siguiente" : <><Lock size={15} /> Siguiente</>} <ChevronRight size={18} />
                 </button>
               ) : (
-                <span className="faint small">{story.status === "complete" ? "Fin 🎉" : "Pronto habrá más capítulos"}</span>
+                <span className="faint small">{story.status === "complete" ? "Fin" : "Pronto habrá más capítulos"}</span>
               )}
             </div>
           </div>

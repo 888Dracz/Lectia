@@ -26,6 +26,7 @@ import { toast } from "../../store/ui";
 import { Sheet } from "../components/Sheet";
 import { Comments } from "./Comments";
 import { compact, DracmaAmount, DracmaIcon, ProgressLine, StoryCover, UserAvatar } from "./parts";
+import { Icon } from "../icons";
 
 export function StoryScreen({ id }: { id: string }) {
   const state = usePlatform();
@@ -94,7 +95,7 @@ export function StoryScreen({ id }: { id: string }) {
         <StoryCover story={story} size="l" />
         <h1 className="story-title">{story.title}</h1>
         <button className="story-author" onClick={() => !mine && navigate({ name: "author", id: story.authorId })}>
-          <UserAvatar avatar={author?.avatar ?? "👤"} color={author?.color ?? "#888"} size={26} /> {author?.name}
+          <UserAvatar avatar={author?.avatar ?? "user"} color={author?.color ?? "#888"} size={26} /> {author?.name}
         </button>
         <div className="story-stats">
           <span>
@@ -271,7 +272,7 @@ export function CollectionsSheet({ open, onClose, storyId }: { open: boolean; on
       <div className="list">
         {cols.map((c) => (
           <button key={c.id} className="list-item" onClick={() => toggleInCollection(c.id, storyId)}>
-            <span className="li-icon emoji">📚</span>
+            <span className="li-icon"><Icon name="library" size={19} /></span>
             <span className="li-main">
               <div className="li-title">{c.name}</div>
               <div className="li-sub">
@@ -324,7 +325,7 @@ export function DonateSheet({ open, onClose, authorId }: { open: boolean; onClos
         </button>
       ) : (
         <button className="btn btn-primary btn-block" onClick={() => donate(authorId, amount, author?.name ?? "autor") && onClose()}>
-          Donar {amount} Dracmas 💛
+          Donar {amount} Dracmas
         </button>
       )}
     </Sheet>

@@ -48,10 +48,10 @@ const BOOKS = [
 ];
 
 const BIOS = [
-  "Siempre con un libro en la mochila 🎒",
+  "Siempre con un libro en la mochila",
   "Café, lluvia y una buena novela.",
   "Leo en el metro y antes de dormir.",
-  "Coleccionista de subrayados ✍️",
+  "Coleccionista de subrayados",
   "Intentando leer 30 libros este año.",
   "Fan de los finales inesperados.",
   "",
@@ -281,10 +281,10 @@ export function createDemoApi(storage: DemoStorage = idbStorage, clock: () => Da
     const templates: [string, PostKind, PostData, number][] = [
       ["ana_lucia", "book_finished", { title: BOOKS[0][0], author: BOOKS[0][1] }, 9.5],
       ["tomas", "streak", { days: 30 }, 8],
-      ["lucia", "share_quote", { quote: "Andábamos sin buscarnos pero sabiendo que andábamos para encontrarnos.", title: "Rayuela", author: "Julio Cortázar", note: "La releí tres veces 💛" }, 7],
+      ["lucia", "share_quote", { quote: "Andábamos sin buscarnos pero sabiendo que andábamos para encontrarnos.", title: "Rayuela", author: "Julio Cortázar", note: "La releí tres veces" }, 7],
       ["ana_lucia", "league", { division: 3 }, -2],
       ["tomas", "share_book", { title: "Ficciones", author: "Jorge Luis Borges", rating: 5, text: "Cada cuento es un laberinto. Ideal para leer de a poco." }, -5],
-      ["lucia", "achievement", { id: "streak-7", title: "Semana encendida", icon: "🔥" }, -9],
+      ["lucia", "achievement", { id: "streak-7", title: "Semana encendida", icon: "flame" }, -9],
       ["sofia", "share_book", { title: "La sombra del viento", author: "Carlos Ruiz Zafón", rating: 4 }, -11],
       ["ana_lucia", "streak", { days: 50 }, -20],
     ];

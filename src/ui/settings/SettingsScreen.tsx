@@ -129,7 +129,7 @@ export function SettingsScreen() {
   const doSync = async (dir: SyncDirection) => {
     setSyncing(true);
     try {
-      toast(await runSync(dir), { tone: "success", icon: "☁️" });
+      toast(await runSync(dir), { tone: "success", icon: "cloud" });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "No se pudo sincronizar";
       toast(/Failed to fetch|NetworkError|Load failed/i.test(msg) ? "No se pudo conectar con el servidor (¿sin conexión o el servidor no permite CORS?)" : msg, { tone: "error" }, 6000);

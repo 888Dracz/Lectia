@@ -88,7 +88,9 @@ const initial: PlatformState = {
 
 export const usePlatform = create<PlatformState>(() => initial);
 
-const KV = "plataforma";
+/** Clave donde se guardan los datos de quien usa la app (cada cuenta tiene la suya). */
+export const dataKeyFor = (id: string | null) => (id ? `plataforma:${id}` : "plataforma:invitado");
+let dataKey = dataKeyFor(null);
 const set = (patch: Partial<PlatformState> | ((s: PlatformState) => Partial<PlatformState>)) => {
   usePlatform.setState(patch);
   scheduleSave();
@@ -98,15 +100,39 @@ const get = () => usePlatform.getState();
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function scheduleSave() {
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const { hydrated: _h, ...rest } = get();
-    void setKV(KV, rest).catch(() => undefined);
-  }, 300);
+  saveTimer = setTimeout(() => void flushSave(), 300);
 }
 
-export async function hydratePlatform(): Promise<void> {
-  const saved = await getKV<Partial<PlatformState>>(KV).catch(() => undefined);
+/** Guarda ahora mismo los datos pendientes. */
+export async function flushSave(): Promise<void> {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  const { hydrated, ...rest } = get();
+  if (!hydrated) return;
+  await setKV(dataKey, rest).catch(() => undefined);
+}
+
+/** Carga los datos de una cuenta (o del modo sin cuenta), guardando antes los actuales. */
+export async function loadData(accountId: string | null): Promise<void> {
+  await flushSave();
+  dataKey = dataKeyFor(accountId);
+  const saved = await getKV<Partial<PlatformState>>(dataKey).catch(() => undefined);
   usePlatform.setState({ ...initial, ...(saved ?? {}), hydrated: true });
+}
+
+/** Al crear una cuenta, lo que se hizo sin cuenta pasa a ser de la cuenta nueva. */
+export async function adoptGuestData(accountId: string): Promise<void> {
+  const guestKey = dataKeyFor(null);
+  dataKey = dataKeyFor(accountId);
+  await flushSave();
+  await setKV(guestKey, null).catch(() => undefined);
+}
+
+/** Borra por completo los datos de una cuenta. */
+export async function eraseData(accountId: string): Promise<void> {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  await setKV(dataKeyFor(accountId), null).catch(() => undefined);
 }
 
 // --- Catálogo ------------------------------------------------------------------
@@ -192,16 +218,18 @@ export function topGenres(s: PlatformState = get(), n = 3): string[] {
 // --- Cuenta --------------------------------------------------------------------
 
 export function createAccount(input: {
+  id?: string;
+  email?: string;
   name: string;
   username: string;
   role: AccountRole;
   birthYear: number | null;
   avatar: string;
   color: string;
-  password?: { hash: string; salt: string };
 }) {
   const account: Account = {
-    id: uid("u-"),
+    id: input.id ?? uid("u-"),
+    email: input.email,
     username: input.username.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 24) || "lector",
     name: input.name.trim() || "Lector",
     avatar: input.avatar,
@@ -211,14 +239,13 @@ export function createAccount(input: {
     birthYear: input.birthYear,
     createdAt: Date.now(),
     becameWriterAt: input.role === "writer" ? Date.now() : undefined,
-    password: input.password,
   };
   set((s) => ({
     account,
     balance: s.balance + 50,
     txs: [{ id: uid("t-"), kind: "gift", amount: 50, at: Date.now(), label: "Regalo de bienvenida" }, ...s.txs],
   }));
-  toast("¡Bienvenido a Lectia! Te regalamos 50 Dracmas 🪙", { tone: "success" });
+  toast("¡Bienvenido a Lectia! Te regalamos 50 Dracmas", { tone: "success" });
 }
 
 export function updateAccount(patch: Partial<Account>) {
@@ -230,7 +257,7 @@ export function becomeWriter() {
   const a = get().account;
   if (!a || a.role === "writer") return;
   set({ account: { ...a, role: "writer", becameWriterAt: Date.now() } });
-  toast("¡Ahora eres escritor! Ya puedes publicar en «Tus historias» ✍️", { tone: "success" });
+  toast("¡Ahora eres escritor! Ya puedes publicar en «Tus historias»", { tone: "success" });
 }
 
 // --- Dracmas -------------------------------------------------------------------
@@ -245,7 +272,7 @@ function addTx(tx: Omit<Transaction, "id" | "at">) {
  */
 export function recharge(dracmas: number, priceLabel: string) {
   addTx({ kind: "recharge", amount: dracmas, label: `Recarga (${priceLabel})` });
-  toast(`+${dracmas} Dracmas 🪙`, { tone: "success" });
+  toast(`+${dracmas} Dracmas`, { tone: "success" });
 }
 
 function spend(amount: number, tx: Omit<Transaction, "id" | "at" | "amount">): boolean {
@@ -269,21 +296,21 @@ export function unlockChapter(story: Story, chapter: Chapter): boolean {
     const prev = s.unlocked[story.id];
     return { unlocked: { ...s.unlocked, [story.id]: prev === "all" ? "all" : [...(prev ?? []), chapter.id] } };
   });
-  toast("Capítulo desbloqueado 🔓", { tone: "success" });
+  toast("Capítulo desbloqueado", { tone: "success" });
   return true;
 }
 
 export function unlockStory(story: Story): boolean {
   if (!spend(story.fullPrice, { kind: "book", label: `${story.title} (completo)`, storyId: story.id, authorId: story.authorId })) return false;
   set((s) => ({ unlocked: { ...s.unlocked, [story.id]: "all" } }));
-  toast("Libro completo desbloqueado 📚", { tone: "success" });
+  toast("Libro completo desbloqueado", { tone: "success" });
   return true;
 }
 
 export function donate(authorId: string, amount: number, authorName: string): boolean {
   if (amount <= 0) return false;
   if (!spend(amount, { kind: "donation", label: `Donación a ${authorName}`, authorId })) return false;
-  toast(`Donaste ${amount} Dracmas a ${authorName} 💛`, { tone: "success" });
+  toast(`Donaste ${amount} Dracmas a ${authorName}`, { tone: "success" });
   return true;
 }
 
@@ -599,7 +626,7 @@ export function publishGameChapter(storyId: string, chapterId: string): boolean 
     draft: false,
     game: { ...designOf(s), chapters: designOf(s).chapters.map((c) => (c.id === chapterId ? { ...c, published: true, publishedAt: Date.now() } : c)) },
   }));
-  toast("¡Capítulo publicado! 🎉", { tone: "success" });
+  toast("¡Capítulo publicado!", { tone: "success" });
   return true;
 }
 

@@ -4,8 +4,10 @@
 import { Lock, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { create } from "zustand";
-import { updateAccount, usePlatform } from "../../platform/store";
-import { hashPassword, passwordProblem, verifyPassword } from "../../platform/security";
+import { hasPassword, passwordProblem as authPasswordProblem, useAuth, verifyAccountPassword } from "../../platform/auth";
+import { createMissingPassword } from "../../platform/session";
+import { usePlatform } from "../../platform/store";
+import { showRecoveryCode } from "../auth/AuthFlow";
 import { Sheet } from "../components/Sheet";
 
 interface GuardRequest {
@@ -34,7 +36,8 @@ export function PasswordGuardHost() {
 
 function GuardSheet({ req }: { req: GuardRequest }) {
   const account = usePlatform((s) => s.account);
-  const record = account?.password;
+  const id = useAuth((st) => st.session.id);
+  const record = hasPassword(id);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -52,11 +55,11 @@ function GuardSheet({ req }: { req: GuardRequest }) {
     setBusy(true);
     try {
       if (!record) {
-        const problem = passwordProblem(pw, pw2);
+        const problem = authPasswordProblem(pw) ?? (pw !== pw2 ? "Las contraseñas no coinciden" : null);
         if (problem) return setError(problem);
-        updateAccount({ password: await hashPassword(pw) });
+        showRecoveryCode(await createMissingPassword(pw));
         finish(true);
-      } else if (await verifyPassword(pw, record)) {
+      } else if (await verifyAccountPassword(id, pw)) {
         finish(true);
       } else {
         setError("Contraseña incorrecta");

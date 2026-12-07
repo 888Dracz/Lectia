@@ -6,6 +6,7 @@ import { evalFormula } from "../../../platform/formula";
 import { ctxFor, formulaProblem, newGame, type GameDesign } from "../../../platform/gamebook";
 import { FORMULA_HELP } from "../../../platform/gameUi";
 import { Sheet } from "../../components/Sheet";
+import { Icon } from "../../icons";
 
 interface Props {
   value: string;
@@ -84,7 +85,7 @@ export function FormulaInput({ value, onChange, design, placeholder, label, kind
         <div className="fx-chips" onMouseDown={(e) => e.preventDefault()}>
           {design.stats.map((s) => (
             <button type="button" key={s.id} className="fx-chip" onClick={() => insert(s.id)}>
-              {s.icon} {s.id}
+              <Icon name={s.icon} /> {s.id}
             </button>
           ))}
         </div>

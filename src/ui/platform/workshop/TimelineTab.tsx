@@ -7,6 +7,7 @@ import { updateBible } from "../../../platform/store";
 import { confirmDialog } from "../../components/Dialog";
 import { Sheet } from "../../components/Sheet";
 import { chapterList, EmptyState, Lbl, MultiPick, useStoryBible } from "./BibleKit";
+import { Icon } from "../../icons";
 
 export function TimelineTab({ storyId }: { storyId: string }) {
   const { story, bible } = useStoryBible(storyId);
@@ -40,7 +41,7 @@ export function TimelineTab({ storyId }: { storyId: string }) {
         {bible.characters.length > 0 ? (
           <select className="input grow" aria-label="Filtrar por personaje" value={who} onChange={(e) => setWho(e.target.value)}>
             <option value="">Todos los personajes</option>
-            {bible.characters.map((c) => <option key={c.id} value={c.id}>{c.avatar} {c.name || "Sin nombre"}</option>)}
+            {bible.characters.map((c) => <option key={c.id} value={c.id}><Icon name={c.avatar} /> {c.name || "Sin nombre"}</option>)}
           </select>
         ) : (
           <span className="grow faint small">{all.length} eventos</span>
@@ -51,7 +52,7 @@ export function TimelineTab({ storyId }: { storyId: string }) {
       </div>
 
       {!all.length ? (
-        <EmptyState emoji="⏳" title="La cronología está vacía" text="Añade tu primer evento: cuándo ocurre, quién está y dónde. Ordénalos para ver la historia de un vistazo y detectar incoherencias." action={<button className="btn btn-primary" onClick={add}><Plus size={16} /> Crear primer evento</button>} />
+        <EmptyState emoji="hourglass" title="La cronología está vacía" text="Añade tu primer evento: cuándo ocurre, quién está y dónde. Ordénalos para ver la historia de un vistazo y detectar incoherencias." action={<button className="btn btn-primary" onClick={add}><Plus size={16} /> Crear primer evento</button>} />
       ) : !shown.length ? (
         <p className="faint" style={{ textAlign: "center", padding: 24 }}>Ese personaje no aparece en ningún evento.</p>
       ) : (
@@ -70,7 +71,7 @@ export function TimelineTab({ storyId }: { storyId: string }) {
                     <span className="ws-chips">
                       {e.characters.map((id) => {
                         const c = bible.characters.find((x) => x.id === id);
-                        return c ? <span key={id} className="ws-chip">{c.avatar} {c.name}</span> : null;
+                        return c ? <span key={id} className="ws-chip"><Icon name={c.avatar} /> {c.name}</span> : null;
                       })}
                       {place && <span className="ws-chip"><MapPin size={10} /> {place.name || "Lugar"}</span>}
                       {ch >= 0 && <span className="ws-chip">Cap. {ch + 1}</span>}

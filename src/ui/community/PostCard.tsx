@@ -10,6 +10,7 @@ import { GeneratedCover } from "../components/Cover";
 import { confirmDialog } from "../components/Dialog";
 import { division } from "../../community/divisions";
 import { Avatar, DivisionBadge, LikersLine, Stars } from "./parts";
+import { Icon } from "../icons";
 
 const ACTION_MINE: Record<Post["kind"], string> = {
   joined: "te uniste a Lectia",
@@ -88,7 +89,7 @@ export function PostCard({ post, mine, onDeleted }: { post: Post; mine: boolean;
               <b className="display">{d.title}</b>
               {d.author && <span className="muted">{d.author}</span>}
               {!!d.rating && <Stars value={d.rating} size={16} />}
-              {post.kind === "book_finished" && <span className="post-tag">🏁 Terminado</span>}
+              {post.kind === "book_finished" && <span className="post-tag"><Icon name="flag" size={13} /> Terminado</span>}
             </div>
           </div>
         )}
@@ -117,7 +118,7 @@ export function PostCard({ post, mine, onDeleted }: { post: Post; mine: boolean;
 
         {post.kind === "achievement" && (
           <div className="post-big">
-            <span className="post-medal">{d.icon}</span>
+            <span className="post-medal"><Icon name={d.icon} /></span>
             <div>
               <b className="post-big-title">{d.title}</b>
               <span>Logro desbloqueado</span>
@@ -127,7 +128,7 @@ export function PostCard({ post, mine, onDeleted }: { post: Post; mine: boolean;
 
         {post.kind === "level" && (
           <div className="post-big">
-            <span className="post-medal">{d.emoji}</span>
+            <span className="post-medal"><Icon name={d.emoji} /></span>
             <div>
               <b className="post-big-title">Nivel {d.level}</b>
               <span>
@@ -147,7 +148,7 @@ export function PostCard({ post, mine, onDeleted }: { post: Post; mine: boolean;
           </div>
         )}
 
-        {post.kind === "joined" && <p className="post-text muted">{mine ? "¡Bienvenida/o a la comunidad! 👋" : "¡Dale la bienvenida con un me gusta! 👋"}</p>}
+        {post.kind === "joined" && <p className="post-text muted">{mine ? "¡Bienvenida/o a la comunidad!" : "¡Dale la bienvenida con un me gusta!"}</p>}
       </div>
 
       <footer className="post-foot">

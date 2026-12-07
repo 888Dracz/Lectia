@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ITEM_CATEGORIES, type Card, type GameDesign, type ItemCategory, type PlayState } from "../../platform/gamebook";
 import { visibleGroups } from "../../platform/gameUi";
+import { Icon } from "../icons";
 
 export function EffectCards({ cards, className }: { cards: Card[]; className?: string }) {
   if (!cards.length) return null;
@@ -9,7 +10,7 @@ export function EffectCards({ cards, className }: { cards: Card[]; className?: s
     <div className={`gv-cards ${className ?? ""}`}>
       {cards.map((c, i) => (
         <div key={i} className={`gv-card ${c.tone}`} style={{ animationDelay: `${i * 110}ms` }}>
-          <span className="gv-card-icon">{c.icon ?? (c.tone === "ganar" ? "▲" : c.tone === "perder" ? "▼" : "✦")}</span>
+          <span className="gv-card-icon"><Icon name={c.icon ?? (c.tone === "ganar" ? "trending-up" : c.tone === "perder" ? "trending-down" : "sparkle")} /></span>
           <span>{c.text}</span>
         </div>
       ))}
@@ -42,7 +43,7 @@ export function CharacterSheet({ design: d, play, onUse }: { design: GameDesign;
                   <div key={def.id} className="gv-stat pair">
                     <div className="gv-pair-names">
                       <span>
-                        {def.icon} {def.name}
+                        <Icon name={def.icon} /> {def.name}
                       </span>
                       <span>{def.pairLabel || "Opuesto"}</span>
                     </div>
@@ -56,7 +57,7 @@ export function CharacterSheet({ design: d, play, onUse }: { design: GameDesign;
               if (def.kind === "bandera") {
                 return (
                   <div key={def.id} className="gv-stat flag">
-                    <span className="gv-stat-icon">{def.icon}</span>
+                    <span className="gv-stat-icon"><Icon name={def.icon} /></span>
                     <span className="grow gv-stat-name">{def.name}</span>
                     <span className={`gv-flag ${value ? "on" : ""}`}>{value ? "Sí" : "No"}</span>
                   </div>
@@ -65,7 +66,7 @@ export function CharacterSheet({ design: d, play, onUse }: { design: GameDesign;
               return (
                 <div key={def.id} className="gv-stat">
                   <div className="gv-stat-top">
-                    <span className="gv-stat-icon">{def.icon}</span>
+                    <span className="gv-stat-icon"><Icon name={def.icon} /></span>
                     <span className="grow gv-stat-name">{def.name}</span>
                     <b className="gv-stat-val">
                       {v}
@@ -91,7 +92,7 @@ export function CharacterSheet({ design: d, play, onUse }: { design: GameDesign;
           <div className="gv-list">
             {skills.map((s) => (
               <div key={s.id} className="gv-skill">
-                <span className="gv-stat-icon">{s.icon}</span>
+                <span className="gv-stat-icon"><Icon name={s.icon} /></span>
                 <span className="grow">
                   <b>{s.name}</b>
                   {s.description && <span className="faint small">{s.description}</span>}
@@ -108,14 +109,14 @@ export function CharacterSheet({ design: d, play, onUse }: { design: GameDesign;
         {cats.map((c) => (
           <div key={c} className="gv-inv-cat">
             <div className="gv-inv-title">
-              {ITEM_CATEGORIES[c].emoji} {ITEM_CATEGORIES[c].label}
+              <Icon name={ITEM_CATEGORIES[c].emoji} /> {ITEM_CATEGORIES[c].label}
             </div>
             <div className="gv-list">
               {items
                 .filter((i) => i.category === c)
                 .map((i) => (
                   <div key={i.id} className="gv-skill">
-                    <span className="gv-stat-icon">{i.icon}</span>
+                    <span className="gv-stat-icon"><Icon name={i.icon} /></span>
                     <span className="grow">
                       <b>
                         {i.name}

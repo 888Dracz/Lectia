@@ -7,6 +7,7 @@ import { formatRelative } from "../../lib/util";
 import { clearHistory, removeFromLibrary, storiesMap, storyFraction, usePlatform } from "../../platform/store";
 import { confirmDialog } from "../components/Dialog";
 import { ProgressLine, StoryRow } from "./parts";
+import { Icon } from "../icons";
 
 const TABS: { key: string; label: string; route: Route }[] = [
   { key: "lectia", label: "Lectia", route: { name: "shelf", tab: "lectia" } },
@@ -52,7 +53,7 @@ function LectiaShelf() {
   if (!items.length && !removedWithProgress.length) {
     return (
       <div className="empty">
-        <div className="empty-art">📚</div>
+        <div className="empty-art"><Icon name="library" size={44} /></div>
         <h2>Tu biblioteca de Lectia está vacía</h2>
         <p>Las historias que leas o guardes desde el inicio aparecerán aquí con tu progreso.</p>
         <div className="actions">
@@ -173,7 +174,7 @@ function HistoryList() {
               onClick={() => navigate(s.kind === "bookgame" ? { name: "play", id: s.id } : idx >= 0 ? { name: "chapter", id: s.id, index: idx } : { name: "story", id: s.id })}
             >
               <span className="history-dot" style={{ background: `linear-gradient(160deg, ${s.cover.from}, ${s.cover.to})` }}>
-                {s.cover.emoji}
+                <Icon name={s.cover.emoji} />
               </span>
               <span className="grow">
                 <span className="history-title ellipsis">{s.title}</span>

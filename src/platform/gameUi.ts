@@ -88,7 +88,7 @@ export function describeEffect(d: GameDesign, e: Effect): EffectView {
   if (e.kind === "stat") {
     const def = d.stats.find((s) => s.id === e.stat);
     const name = def?.name ?? e.stat;
-    const icon = def?.icon ?? "📊";
+    const icon = def?.icon ?? "chart-column";
     const v = e.value.trim();
     const n = /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : null;
     if (e.op === "sumar") {
@@ -101,16 +101,16 @@ export function describeEffect(d: GameDesign, e: Effect): EffectView {
   if (e.kind === "skill") {
     const sk = d.skills.find((s) => s.id === e.id);
     const name = sk?.name ?? e.id;
-    return { icon: sk?.icon ?? "✨", text: e.remove ? `Pierdes la habilidad «${name}»` : `Aprendes «${name}»`, tone: e.remove ? "perder" : "habilidad", hidden: sk ? !sk.visible : false };
+    return { icon: sk?.icon ?? "sparkles", text: e.remove ? `Pierdes la habilidad «${name}»` : `Aprendes «${name}»`, tone: e.remove ? "perder" : "habilidad", hidden: sk ? !sk.visible : false };
   }
   if (e.kind === "item") {
     const it = d.items.find((s) => s.id === e.id);
     const name = it?.name ?? e.id;
     const q = Math.abs(e.qty);
     const qty = q > 1 ? ` ×${q}` : "";
-    return { icon: it?.icon ?? "🎒", text: e.qty < 0 ? `Pierdes ${name}${qty}` : `Obtienes ${name}${qty}`, tone: e.qty < 0 ? "perder" : "objeto", hidden: it ? !it.visible : false };
+    return { icon: it?.icon ?? "backpack", text: e.qty < 0 ? `Pierdes ${name}${qty}` : `Obtienes ${name}${qty}`, tone: e.qty < 0 ? "perder" : "objeto", hidden: it ? !it.visible : false };
   }
-  return { icon: "📝", text: e.text || "Nota vacía", tone: "info", hidden: false };
+  return { icon: "notebook-pen", text: e.text || "Nota vacía", tone: "info", hidden: false };
 }
 
 // --- Chuleta de fórmulas ------------------------------------------------------------
@@ -152,18 +152,17 @@ export const FORMULA_HELP: { title: string; entries: HelpEntry[] }[] = [
   },
 ];
 
-export const EMOJI_CHOICES = ["❤️", "💪", "🤸", "🧠", "👁️", "🗣️", "🪙", "⚔️", "🛡️", "🔥", "💧", "🌿", "🗝️", "🧪", "📜", "🔦", "💎", "🐺", "✨", "🎯", "🔮", "🕯️", "🪓", "🏹"];
 
 // --- Valores por defecto de reglas -----------------------------------------------------
 
 export function emptyStat(d: GameDesign): StatDef {
-  return { id: slugId("nueva estadistica", d.stats.map((s) => s.id)), name: "", icon: "⭐", description: "", kind: "numero", initial: "0", min: "", max: "", derived: "", visible: true, assignable: false, group: "" };
+  return { id: slugId("nueva estadistica", d.stats.map((s) => s.id)), name: "", icon: "star", description: "", kind: "numero", initial: "0", min: "", max: "", derived: "", visible: true, assignable: false, group: "" };
 }
 export function emptySkill(d: GameDesign): SkillDef {
-  return { id: slugId("nueva habilidad", d.skills.map((s) => s.id)), name: "", icon: "✨", description: "", visible: true, modifiers: [] };
+  return { id: slugId("nueva habilidad", d.skills.map((s) => s.id)), name: "", icon: "sparkles", description: "", visible: true, modifiers: [] };
 }
 export function emptyItem(d: GameDesign): ItemDef {
-  return { id: slugId("nuevo objeto", d.items.map((s) => s.id)), name: "", icon: "🎒", category: "otro", description: "", modifiers: [], consumable: false, useEffects: [], visible: true };
+  return { id: slugId("nuevo objeto", d.items.map((s) => s.id)), name: "", icon: "backpack", category: "otro", description: "", modifiers: [], consumable: false, useEffects: [], visible: true };
 }
 
 // --- Consultas de ficha ------------------------------------------------------------------

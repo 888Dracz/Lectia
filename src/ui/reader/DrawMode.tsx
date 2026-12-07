@@ -110,7 +110,7 @@ export function DrawMode({ surface, bookId, where, onPrev, onNext, onClose }: Pr
   const finish = () => {
     const drew = undo.some((op) => op.kind === "add");
     void flushPreviews().then(() => {
-      if (drew) toast("Trazos guardados en tu cuaderno", { icon: "✍️", tone: "success" });
+      if (drew) toast("Trazos guardados en tu cuaderno", { icon: "pen-line", tone: "success" });
     });
     onClose();
   };
@@ -300,7 +300,7 @@ export function DrawMode({ surface, bookId, where, onPrev, onNext, onClose }: Pr
         }}
       />
       {tool === "eraser" && <div ref={eraserDot} className="eraser-dot" style={{ width: ERASER_RADIUS * 2, height: ERASER_RADIUS * 2 }} />}
-      {hint && <div className="draw-hint">Escribe, encierra o subraya con el dedo ✍️</div>}
+      {hint && <div className="draw-hint">Escribe, encierra o subraya con el dedo</div>}
 
       <button className="draw-turn left" onClick={() => turn(-1)} aria-label="Página anterior">
         <ChevronLeft size={22} />
@@ -365,7 +365,7 @@ export function DrawMode({ surface, bookId, where, onPrev, onNext, onClose }: Pr
             className={`draw-shapes ${reader.inkShapes ? "active" : ""}`}
             onClick={() => {
               setReader({ inkShapes: !reader.inkShapes });
-              toast(reader.inkShapes ? "Formas a mano alzada" : "Formas perfectas: tus círculos y líneas quedan limpios", { icon: "✨" });
+              toast(reader.inkShapes ? "Formas a mano alzada" : "Formas perfectas: tus círculos y líneas quedan limpios", { icon: "sparkles" });
             }}
             aria-pressed={reader.inkShapes}
             aria-label="Formas perfectas"

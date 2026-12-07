@@ -5,6 +5,7 @@ import { emptyBible, type StoryBible } from "../../../platform/bible";
 import { designOf } from "../../../platform/gamebook";
 import { usePlatform } from "../../../platform/store";
 import type { Story } from "../../../platform/types";
+import { Icon } from "../../icons";
 
 /** Historia propia y su biblia (vacía si aún no existe). */
 export function useStoryBible(storyId: string): { story: Story | undefined; bible: StoryBible } {
@@ -73,7 +74,7 @@ export function EmojiRow({ value, options, onChange }: { value: string; options:
     <div className="bk-emojis" role="radiogroup" aria-label="Emoji">
       {options.map((e) => (
         <button key={e} type="button" role="radio" aria-checked={e === value} className={e === value ? "on" : ""} onClick={() => onChange(e)}>
-          {e}
+          <Icon name={e} />
         </button>
       ))}
     </div>
@@ -89,7 +90,7 @@ export function MultiPick({ items, selected, onChange, empty }: { items: { id: s
         const on = selected.includes(it.id);
         return (
           <button key={it.id} type="button" aria-pressed={on} className={`chip ${on ? "active" : ""}`} onClick={() => onChange(on ? selected.filter((x) => x !== it.id) : [...selected, it.id])}>
-            {it.emoji && <span>{it.emoji}</span>}
+            {it.emoji && <span><Icon name={it.emoji} /></span>}
             {it.label}
           </button>
         );
@@ -102,7 +103,7 @@ export function EmptyState({ emoji, title, text, action }: { emoji: string; titl
   return (
     <div className="bk-empty">
       <div className="bk-empty-emoji" aria-hidden>
-        {emoji}
+        <Icon name={emoji} size={40} />
       </div>
       <b>{title}</b>
       <p className="faint small">{text}</p>

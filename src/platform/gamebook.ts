@@ -94,12 +94,12 @@ export interface GameDesign {
 }
 
 export const ITEM_CATEGORIES: Record<ItemCategory, { label: string; emoji: string }> = {
-  arma: { label: "Armas", emoji: "🗡️" },
-  defensa: { label: "Defensa", emoji: "🛡️" },
-  pocima: { label: "Pócimas", emoji: "🧪" },
-  llave: { label: "Llaves", emoji: "🗝️" },
-  tesoro: { label: "Tesoros", emoji: "💎" },
-  otro: { label: "Otros", emoji: "🎒" },
+  arma: { label: "Armas", emoji: "sword" },
+  defensa: { label: "Defensa", emoji: "shield" },
+  pocima: { label: "Pócimas", emoji: "flask-conical" },
+  llave: { label: "Llaves", emoji: "key" },
+  tesoro: { label: "Tesoros", emoji: "gem" },
+  otro: { label: "Otros", emoji: "backpack" },
 };
 
 // --- Ids y plantillas ----------------------------------------------------------
@@ -150,10 +150,10 @@ const stat = (s: Partial<StatDef> & Pick<StatDef, "id" | "name" | "icon">): Stat
 export type TemplateId = "vacia" | "aventura" | "misterio" | "romance";
 
 export const TEMPLATE_INFO: { id: TemplateId; name: string; emoji: string; description: string }[] = [
-  { id: "vacia", name: "Vacía", emoji: "📄", description: "Sin reglas. Ideal si solo quieres ramificar el relato y añadir estadísticas más adelante." },
-  { id: "aventura", name: "Aventura", emoji: "⚔️", description: "Vida, Fuerza, Agilidad, Resistencia, Inteligencia, Percepción, Carisma y Dinero, con puntos para repartir, ataque y defensa calculados, una espada y una pócima." },
-  { id: "misterio", name: "Misterio", emoji: "🕵️", description: "Cordura, Pistas y una Sospecha oculta que sube en silencio. Incluye cuaderno, linterna y un don de investigación." },
-  { id: "romance", name: "Romance", emoji: "💘", description: "Pares opuestos (Audaz ↔ Prudente, Corazón ↔ Razón) y Afinidad con dos personajes que puedes renombrar." },
+  { id: "vacia", name: "Vacía", emoji: "file-text", description: "Sin reglas. Ideal si solo quieres ramificar el relato y añadir estadísticas más adelante." },
+  { id: "aventura", name: "Aventura", emoji: "swords", description: "Vida, Fuerza, Agilidad, Resistencia, Inteligencia, Percepción, Carisma y Dinero, con puntos para repartir, ataque y defensa calculados, una espada y una pócima." },
+  { id: "misterio", name: "Misterio", emoji: "search", description: "Cordura, Pistas y una Sospecha oculta que sube en silencio. Incluye cuaderno, linterna y un don de investigación." },
+  { id: "romance", name: "Romance", emoji: "heart", description: "Pares opuestos (Audaz ↔ Prudente, Corazón ↔ Razón) y Afinidad con dos personajes que puedes renombrar." },
 ];
 
 export const GAME_TEMPLATES: Record<TemplateId, () => GameDesign> = {
@@ -162,61 +162,61 @@ export const GAME_TEMPLATES: Record<TemplateId, () => GameDesign> = {
     startPoints: 6,
     chapters: [],
     stats: [
-      stat({ id: "vida", name: "Vida", icon: "❤️", description: "Cuánto daño puedes aguantar. Si llega a 0, la aventura termina.", initial: "vida_max", min: "0", max: "vida_max", group: "Recursos" }),
-      stat({ id: "vida_max", name: "Vida máxima", icon: "🫀", description: "Tope de tu Vida: crece con la Resistencia.", derived: "10 + resistencia * 2", visible: false, group: "Recursos" }),
-      stat({ id: "fuerza", name: "Fuerza", icon: "💪", description: "Potencia física: golpear, empujar, cargar.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
-      stat({ id: "agilidad", name: "Agilidad", icon: "🤸", description: "Reflejos, equilibrio y sigilo.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
-      stat({ id: "resistencia", name: "Resistencia", icon: "🛡️", description: "Aguante ante el dolor, el frío y el cansancio. Sube tu Vida máxima.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
-      stat({ id: "inteligencia", name: "Inteligencia", icon: "🧠", description: "Ingenio para resolver acertijos y entender mecanismos.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
-      stat({ id: "percepcion", name: "Percepción", icon: "👁️", description: "Notar detalles, trampas y mentiras.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
-      stat({ id: "carisma", name: "Carisma", icon: "🗣️", description: "Persuadir, intimidar o caer bien.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
-      stat({ id: "dinero", name: "Dinero", icon: "🪙", description: "Monedas para comprar o sobornar.", initial: "10", min: "0", group: "Recursos" }),
-      stat({ id: "ataque", name: "Ataque", icon: "⚔️", description: "Tu daño en combate. Se calcula con la Fuerza y el equipo.", derived: "redondear(1 + fuerza / 2)", group: "Combate" }),
-      stat({ id: "defensa", name: "Defensa", icon: "🛡️", description: "Lo que reduce el daño que recibes. Se calcula con Resistencia y Agilidad.", derived: "redondear(resistencia / 2 + agilidad / 4)", group: "Combate" }),
+      stat({ id: "vida", name: "Vida", icon: "heart", description: "Cuánto daño puedes aguantar. Si llega a 0, la aventura termina.", initial: "vida_max", min: "0", max: "vida_max", group: "Recursos" }),
+      stat({ id: "vida_max", name: "Vida máxima", icon: "heart-pulse", description: "Tope de tu Vida: crece con la Resistencia.", derived: "10 + resistencia * 2", visible: false, group: "Recursos" }),
+      stat({ id: "fuerza", name: "Fuerza", icon: "dumbbell", description: "Potencia física: golpear, empujar, cargar.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
+      stat({ id: "agilidad", name: "Agilidad", icon: "activity", description: "Reflejos, equilibrio y sigilo.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
+      stat({ id: "resistencia", name: "Resistencia", icon: "shield", description: "Aguante ante el dolor, el frío y el cansancio. Sube tu Vida máxima.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
+      stat({ id: "inteligencia", name: "Inteligencia", icon: "brain", description: "Ingenio para resolver acertijos y entender mecanismos.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
+      stat({ id: "percepcion", name: "Percepción", icon: "eye", description: "Notar detalles, trampas y mentiras.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
+      stat({ id: "carisma", name: "Carisma", icon: "megaphone", description: "Persuadir, intimidar o caer bien.", initial: "1", min: "0", max: "10", assignable: true, group: "Atributos" }),
+      stat({ id: "dinero", name: "Dinero", icon: "coins", description: "Monedas para comprar o sobornar.", initial: "10", min: "0", group: "Recursos" }),
+      stat({ id: "ataque", name: "Ataque", icon: "swords", description: "Tu daño en combate. Se calcula con la Fuerza y el equipo.", derived: "redondear(1 + fuerza / 2)", group: "Combate" }),
+      stat({ id: "defensa", name: "Defensa", icon: "shield", description: "Lo que reduce el daño que recibes. Se calcula con Resistencia y Agilidad.", derived: "redondear(resistencia / 2 + agilidad / 4)", group: "Combate" }),
     ],
     skills: [
-      { id: "instinto", name: "Instinto de superviviente", icon: "🐺", description: "Un don oculto: el lector no sabe que lo tiene, pero afina su Percepción.", visible: false, modifiers: [{ stat: "percepcion", value: "1" }] },
+      { id: "instinto", name: "Instinto de superviviente", icon: "paw-print", description: "Un don oculto: el lector no sabe que lo tiene, pero afina su Percepción.", visible: false, modifiers: [{ stat: "percepcion", value: "1" }] },
     ],
     items: [
-      { id: "espada_vieja", name: "Espada vieja", icon: "🗡️", category: "arma", description: "Está mellada, pero corta. Suma +1 a tu Ataque.", modifiers: [{ stat: "ataque", value: "1" }], consumable: false, useEffects: [], visible: true },
-      { id: "pocima", name: "Pócima", icon: "🧪", category: "pocima", description: "Un trago amargo que restaura 10 de Vida.", modifiers: [], consumable: true, useEffects: [{ kind: "stat", stat: "vida", op: "sumar", value: "10" }], visible: true },
+      { id: "espada_vieja", name: "Espada vieja", icon: "sword", category: "arma", description: "Está mellada, pero corta. Suma +1 a tu Ataque.", modifiers: [{ stat: "ataque", value: "1" }], consumable: false, useEffects: [], visible: true },
+      { id: "pocima", name: "Pócima", icon: "flask-conical", category: "pocima", description: "Un trago amargo que restaura 10 de Vida.", modifiers: [], consumable: true, useEffects: [{ kind: "stat", stat: "vida", op: "sumar", value: "10" }], visible: true },
     ],
   }),
   misterio: () => ({
     startPoints: 4,
     chapters: [],
     stats: [
-      stat({ id: "cordura", name: "Cordura", icon: "🧠", description: "Tu calma ante lo inexplicable. A 0 pierdes el control.", initial: "100", min: "0", max: "100", group: "Mente" }),
-      stat({ id: "pistas", name: "Pistas", icon: "🔎", description: "Evidencias reunidas. Algunas puertas solo se abren con suficientes pistas.", initial: "0", min: "0", group: "Investigación" }),
-      stat({ id: "sospecha", name: "Sospecha", icon: "👀", description: "Cuánto desconfían de ti. Oculta: el lector no la ve, pero cambia cómo reaccionan los demás.", initial: "0", min: "0", max: "100", visible: false, group: "Investigación" }),
-      stat({ id: "agudeza", name: "Agudeza", icon: "💡", description: "Capacidad para atar cabos. Se reparte al empezar.", initial: "1", min: "0", max: "6", assignable: true, group: "Mente" }),
-      stat({ id: "labia", name: "Labia", icon: "🗣️", description: "Facilidad para sacar información a la gente.", initial: "1", min: "0", max: "6", assignable: true, group: "Mente" }),
+      stat({ id: "cordura", name: "Cordura", icon: "brain", description: "Tu calma ante lo inexplicable. A 0 pierdes el control.", initial: "100", min: "0", max: "100", group: "Mente" }),
+      stat({ id: "pistas", name: "Pistas", icon: "search", description: "Evidencias reunidas. Algunas puertas solo se abren con suficientes pistas.", initial: "0", min: "0", group: "Investigación" }),
+      stat({ id: "sospecha", name: "Sospecha", icon: "eye", description: "Cuánto desconfían de ti. Oculta: el lector no la ve, pero cambia cómo reaccionan los demás.", initial: "0", min: "0", max: "100", visible: false, group: "Investigación" }),
+      stat({ id: "agudeza", name: "Agudeza", icon: "lightbulb", description: "Capacidad para atar cabos. Se reparte al empezar.", initial: "1", min: "0", max: "6", assignable: true, group: "Mente" }),
+      stat({ id: "labia", name: "Labia", icon: "megaphone", description: "Facilidad para sacar información a la gente.", initial: "1", min: "0", max: "6", assignable: true, group: "Mente" }),
     ],
     skills: [
-      { id: "ojo_clinico", name: "Ojo clínico", icon: "🧐", description: "Notas lo que otros pasan por alto: +1 Agudeza.", visible: true, modifiers: [{ stat: "agudeza", value: "1" }] },
+      { id: "ojo_clinico", name: "Ojo clínico", icon: "eye", description: "Notas lo que otros pasan por alto: +1 Agudeza.", visible: true, modifiers: [{ stat: "agudeza", value: "1" }] },
     ],
     items: [
-      { id: "cuaderno", name: "Cuaderno de notas", icon: "📓", category: "otro", description: "Ordenar tus ideas te ayuda a pensar: +1 Agudeza.", modifiers: [{ stat: "agudeza", value: "1" }], consumable: false, useEffects: [], visible: true },
-      { id: "linterna", name: "Linterna", icon: "🔦", category: "llave", description: "Imprescindible en sótanos y pasadizos oscuros.", modifiers: [], consumable: false, useEffects: [], visible: true },
-      { id: "te_caliente", name: "Té caliente", icon: "🍵", category: "pocima", description: "Recupera 15 de Cordura.", modifiers: [], consumable: true, useEffects: [{ kind: "stat", stat: "cordura", op: "sumar", value: "15" }], visible: true },
+      { id: "cuaderno", name: "Cuaderno de notas", icon: "notebook", category: "otro", description: "Ordenar tus ideas te ayuda a pensar: +1 Agudeza.", modifiers: [{ stat: "agudeza", value: "1" }], consumable: false, useEffects: [], visible: true },
+      { id: "linterna", name: "Linterna", icon: "flashlight", category: "llave", description: "Imprescindible en sótanos y pasadizos oscuros.", modifiers: [], consumable: false, useEffects: [], visible: true },
+      { id: "te_caliente", name: "Té caliente", icon: "coffee", category: "pocima", description: "Recupera 15 de Cordura.", modifiers: [], consumable: true, useEffects: [{ kind: "stat", stat: "cordura", op: "sumar", value: "15" }], visible: true },
     ],
   }),
   romance: () => ({
     startPoints: 0,
     chapters: [],
     stats: [
-      stat({ id: "audaz", name: "Audaz", icon: "🔥", description: "Se inclina a Audaz si actúas con valentía y a Prudente si piensas antes de actuar.", kind: "par", pairLabel: "Prudente", initial: "50", min: "0", max: "100", group: "Carácter" }),
-      stat({ id: "corazon", name: "Corazón", icon: "💗", description: "Se inclina a Corazón si sigues tus sentimientos y a Razón si te guías por la lógica.", kind: "par", pairLabel: "Razón", initial: "50", min: "0", max: "100", group: "Carácter" }),
-      stat({ id: "afinidad_a", name: "Afinidad con el personaje A", icon: "💞", description: "Cuánto le gustas al primer interés romántico. Renombra esta estadística con su nombre.", initial: "10", min: "0", max: "100", group: "Afinidad" }),
-      stat({ id: "afinidad_b", name: "Afinidad con el personaje B", icon: "💞", description: "Cuánto le gustas al segundo interés romántico. Renombra esta estadística con su nombre.", initial: "10", min: "0", max: "100", group: "Afinidad" }),
-      stat({ id: "secreto", name: "Secreto revelado", icon: "🤫", description: "Bandera oculta: pasa a 1 cuando confiesas tu secreto.", kind: "bandera", initial: "0", min: "0", max: "1", visible: false, group: "Historia" }),
+      stat({ id: "audaz", name: "Audaz", icon: "flame", description: "Se inclina a Audaz si actúas con valentía y a Prudente si piensas antes de actuar.", kind: "par", pairLabel: "Prudente", initial: "50", min: "0", max: "100", group: "Carácter" }),
+      stat({ id: "corazon", name: "Corazón", icon: "heart", description: "Se inclina a Corazón si sigues tus sentimientos y a Razón si te guías por la lógica.", kind: "par", pairLabel: "Razón", initial: "50", min: "0", max: "100", group: "Carácter" }),
+      stat({ id: "afinidad_a", name: "Afinidad con el personaje A", icon: "heart", description: "Cuánto le gustas al primer interés romántico. Renombra esta estadística con su nombre.", initial: "10", min: "0", max: "100", group: "Afinidad" }),
+      stat({ id: "afinidad_b", name: "Afinidad con el personaje B", icon: "heart", description: "Cuánto le gustas al segundo interés romántico. Renombra esta estadística con su nombre.", initial: "10", min: "0", max: "100", group: "Afinidad" }),
+      stat({ id: "secreto", name: "Secreto revelado", icon: "eye-off", description: "Bandera oculta: pasa a 1 cuando confiesas tu secreto.", kind: "bandera", initial: "0", min: "0", max: "1", visible: false, group: "Historia" }),
     ],
     skills: [
-      { id: "buen_oyente", name: "Buen oyente", icon: "👂", description: "Sabes escuchar: puedes usarlo como condición en conversaciones.", visible: true, modifiers: [] },
+      { id: "buen_oyente", name: "Buen oyente", icon: "ear", description: "Sabes escuchar: puedes usarlo como condición en conversaciones.", visible: true, modifiers: [] },
     ],
     items: [
-      { id: "carta", name: "Carta sin abrir", icon: "💌", category: "otro", description: "Nadie sabe de quién es.", modifiers: [], consumable: false, useEffects: [], visible: true },
-      { id: "flor_seca", name: "Flor seca", icon: "🥀", category: "tesoro", description: "Un recuerdo que guardas entre las páginas de un libro.", modifiers: [], consumable: false, useEffects: [], visible: true },
+      { id: "carta", name: "Carta sin abrir", icon: "mail", category: "otro", description: "Nadie sabe de quién es.", modifiers: [], consumable: false, useEffects: [], visible: true },
+      { id: "flor_seca", name: "Flor seca", icon: "flower", category: "tesoro", description: "Un recuerdo que guardas entre las páginas de un libro.", modifiers: [], consumable: false, useEffects: [], visible: true },
     ],
   }),
 };

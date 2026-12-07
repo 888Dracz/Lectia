@@ -128,7 +128,7 @@ export function TocSheet({ open, onClose, book, content, currentChapter, onGoCha
                     {h.text}
                   </MarkSample>
                 </div>
-                {h.note && <div className="note-note">📝 {h.note}</div>}
+                {h.note && <div className="note-note"> {h.note}</div>}
               </button>
               <button className="icon-btn" aria-label="Editar" onClick={() => onEditHighlight(h)}>
                 <NotebookPen size={18} />

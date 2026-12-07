@@ -42,7 +42,7 @@ export function Comments({ storyId, chapterId, title = "Comentarios" }: { storyI
           return (
             <div key={c.id} className="comment">
               <button className="comment-av" onClick={() => !mine && navigate({ name: "author", id: c.authorId })}>
-                <UserAvatar avatar={a?.avatar ?? "👤"} color={a?.color ?? "#888"} size={34} />
+                <UserAvatar avatar={a?.avatar ?? "user"} color={a?.color ?? "#888"} size={34} />
               </button>
               <div className="comment-body">
                 <div className="comment-head">

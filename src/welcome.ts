@@ -9,7 +9,7 @@ Hola. Este pequeño libro vive en tu biblioteca para que pruebes el lector sin t
 
 Lectia es un lector pensado para el celular. Abre **PDF, EPUB, Word (.docx), TXT, Markdown, HTML, FB2** y cómics **CBZ**. Todo se guarda en tu propio teléfono: nada se sube a internet.
 
-Además de leer, puedes entrenar tu velocidad de lectura con la lectura rápida y con minijuegos que usan el texto de tus propios libros. Cada minuto de lectura suma *polvo de hadas* ✨, la experiencia que te hace subir de nivel.
+Además de leer, puedes entrenar tu velocidad de lectura con la lectura rápida y con minijuegos que usan el texto de tus propios libros. Cada minuto de lectura suma *polvo de hadas*, la experiencia que te hace subir de nivel.
 
 ## Cómo moverte por un libro
 
@@ -73,5 +73,5 @@ En **Ajustes → Respaldo** puedes guardar una copia de todo: tus libros, estant
 
 Haz un respaldo de vez en cuando: si borras los datos del navegador, la app no podrá recuperar tu biblioteca sin él.
 
-¡Felices lecturas! ✨
+¡Felices lecturas!
 `;

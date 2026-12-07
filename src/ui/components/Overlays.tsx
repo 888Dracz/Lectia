@@ -1,6 +1,7 @@
 import { CircleCheck, CircleAlert, Sparkles } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useUi } from "../../store/ui";
+import { Icon } from "../icons";
 
 export function Toasts({ high }: { high?: boolean }) {
   const toasts = useUi((s) => s.toasts);
@@ -11,7 +12,7 @@ export function Toasts({ high }: { high?: boolean }) {
         <div key={t.id} className={`toast ${t.tone ?? ""}`} onClick={() => dismiss(t.id)}>
           <span className="toast-icon">
             {t.icon ? (
-              <span aria-hidden>{t.icon}</span>
+              <Icon name={t.icon} />
             ) : t.tone === "success" ? (
               <CircleCheck size={18} />
             ) : t.tone === "error" ? (
@@ -126,7 +127,7 @@ export function Celebrations() {
       <div className="backdrop" />
       <SparkleBurst key={current.id} />
       <div className="celebrate" onClick={(e) => e.stopPropagation()}>
-        <div className="medal">{current.icon}</div>
+        <div className="medal"><Icon name={current.icon} /></div>
         <div className="kicker">{current.kind === "level" ? "Subiste de nivel" : current.kind === "league" ? "Liga semanal" : "Logro desbloqueado"}</div>
         <h2>{current.title}</h2>
         <p>{current.subtitle}</p>

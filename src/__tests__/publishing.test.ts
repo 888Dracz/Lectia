@@ -29,8 +29,9 @@ describe("contraseña", () => {
     expect(await verifyPassword("secreta123", rec)).toBe(true);
     expect(await verifyPassword("otra", rec)).toBe(false);
     expect(passwordProblem("abc")).toMatch(/al menos/);
-    expect(passwordProblem("abcdef", "abcdeg")).toMatch(/no coinciden/);
-    expect(passwordProblem("abcdef", "abcdef")).toBeNull();
+    expect(passwordProblem("abcdef12", "abcdef13")).toMatch(/no coinciden/);
+    expect(passwordProblem("abcdef12", "abcdef12")).toBeNull();
+    expect(passwordProblem("abcdefgh")).toMatch(/letras y números/);
   });
 });
 

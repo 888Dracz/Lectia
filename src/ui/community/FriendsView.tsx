@@ -86,7 +86,7 @@ export function FriendsView() {
       )}
 
       {data.friends.length === 0 ? (
-        <EmptyNote emoji="🤝" title="Todavía no tienes amigos en Lectia">
+        <EmptyNote emoji="handshake" title="Todavía no tienes amigos en Lectia">
           Agrega a tus amigos para tener rachas juntos, competir en el ranking semanal y ver los libros que comparten.
         </EmptyNote>
       ) : (

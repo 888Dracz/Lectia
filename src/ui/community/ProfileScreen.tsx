@@ -18,6 +18,7 @@ import { DemoBanner } from "./CommunityScreen";
 import { Avatar, DivisionBadge, ErrorRetry, Loading, shareProfile } from "./parts";
 import { PostCard } from "./PostCard";
 import { ProfileEditor } from "./ProfileEditor";
+import { Icon } from "../icons";
 
 export function ProfileScreen({ username }: { username?: string }) {
   const me = useCommunity((s) => s.profile);
@@ -86,7 +87,7 @@ export function ProfileScreen({ username }: { username?: string }) {
           <Loading />
         ) : (
           <div className="cm-empty">
-            <div className="cm-empty-emoji">👋</div>
+            <div className="cm-empty-emoji"><Icon name="hand" size={44} /></div>
             <b>{username ? `Crea tu perfil para agregar a @${username}` : "Todavía no tienes perfil"}</b>
             <p className="muted">Únete a la comunidad de Lectia: ligas semanales, rachas con amigos y novedades.</p>
             <button
@@ -118,7 +119,7 @@ export function ProfileScreen({ username }: { username?: string }) {
           <ErrorRetry onRetry={() => void load()} />
         ) : state === "missing" ? (
           <div className="cm-empty">
-            <div className="cm-empty-emoji">🔍</div>
+            <div className="cm-empty-emoji"><Icon name="search" size={44} /></div>
             <b>No encontramos a @{username}</b>
           </div>
         ) : (
@@ -257,7 +258,7 @@ function ProfileBody({ p, self, streak, streakToday, totalXp, booksFinished, ach
           <span>días de racha</span>
         </div>
         <div className="pstat">
-          <span className="pstat-emoji">✨</span>
+          <span className="pstat-emoji"><Icon name="sparkles" size={20} /></span>
           <b>{formatNumber(totalXp)}</b>
           <span>polvo de hadas</span>
         </div>
@@ -267,17 +268,17 @@ function ProfileBody({ p, self, streak, streakToday, totalXp, booksFinished, ach
           <span>división</span>
         </div>
         <div className="pstat">
-          <span className="pstat-emoji">{lvl.rank.emoji}</span>
+          <span className="pstat-emoji"><Icon name={lvl.rank.emoji} /></span>
           <b>Nivel {lvl.level}</b>
           <span>{lvl.rank.name}</span>
         </div>
         <div className="pstat">
-          <span className="pstat-emoji">📚</span>
+          <span className="pstat-emoji"><Icon name="library" size={20} /></span>
           <b>{formatNumber(booksFinished)}</b>
           <span>libros terminados</span>
         </div>
         <div className="pstat">
-          <span className="pstat-emoji">🏅</span>
+          <span className="pstat-emoji"><Icon name="medal" size={20} /></span>
           <b>{p.best_streak ? Math.max(p.best_streak, streak) : streak}</b>
           <span>mejor racha</span>
         </div>
@@ -287,7 +288,7 @@ function ProfileBody({ p, self, streak, streakToday, totalXp, booksFinished, ach
         <section className="section">
           <div className="section-title">Leyendo ahora</div>
           <div className="card reading-now">
-            <span className="reading-now-emoji">📖</span>
+            <span className="reading-now-emoji"><Icon name="book-open" size={20} /></span>
             <div>
               <b className="display">{p.reading_now.title}</b>
               {p.reading_now.author && <div className="muted">{p.reading_now.author}</div>}
@@ -317,7 +318,7 @@ function ProfileBody({ p, self, streak, streakToday, totalXp, booksFinished, ach
             <div className="profile-genres">
               {p.genres.map((g) => (
                 <span key={g} className="chip">
-                  {genreEmoji(g)} {g}
+                  <Icon name={genreEmoji(g)} /> {g}
                 </span>
               ))}
             </div>
@@ -325,7 +326,7 @@ function ProfileBody({ p, self, streak, streakToday, totalXp, booksFinished, ach
           <div className="list profile-facts">
             {p.favorite_book && (
               <div className="list-item">
-                <span className="li-icon emoji">💛</span>
+                <span className="li-icon"><Icon name="heart" size={19} /></span>
                 <span className="li-main">
                   <div className="li-sub">Libro favorito</div>
                   <div className="li-title">{p.favorite_book}</div>
@@ -334,7 +335,7 @@ function ProfileBody({ p, self, streak, streakToday, totalXp, booksFinished, ach
             )}
             {p.favorite_authors && (
               <div className="list-item">
-                <span className="li-icon emoji">✒️</span>
+                <span className="li-icon"><Icon name="pen-tool" size={19} /></span>
                 <span className="li-main">
                   <div className="li-sub">Autores favoritos</div>
                   <div className="li-title">{p.favorite_authors}</div>
@@ -343,7 +344,7 @@ function ProfileBody({ p, self, streak, streakToday, totalXp, booksFinished, ach
             )}
             {moment && (
               <div className="list-item">
-                <span className="li-icon emoji">{moment.emoji}</span>
+                <span className="li-icon emoji"><Icon name={moment.emoji} /></span>
                 <span className="li-main">
                   <div className="li-sub">Lee sobre todo</div>
                   <div className="li-title">{moment.label.toLowerCase()}</div>
@@ -365,7 +366,7 @@ function ProfileBody({ p, self, streak, streakToday, totalXp, booksFinished, ach
           <div className="profile-achievements">
             {unlocked.map((a) => (
               <span key={a.id} className="pach" title={a.title}>
-                <span className="ach-icon">{a.icon}</span>
+                <span className="ach-icon"><Icon name={a.icon} /></span>
                 <span className="pach-title">{a.title}</span>
               </span>
             ))}

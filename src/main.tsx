@@ -27,10 +27,11 @@ import "./styles/notebook.css";
 import "./styles/readinglist.css";
 import "./styles/community.css";
 import "./styles/platform.css";
+import "./styles/auth.css";
 import "./styles/workshop.css";
 import "./styles/bookgame.css";
 import { App } from "./App";
-import { hydratePlatform } from "./platform/store";
+import { initSession } from "./platform/session";
 import { setupCommunity } from "./community/store";
 import { consumeSharedFiles, setupPwa } from "./pwa";
 import { useStore } from "./store/store";
@@ -43,7 +44,7 @@ document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
 createRoot(document.getElementById("root")!).render(<App />);
 
 setupPwa();
-void hydratePlatform();
+void initSession();
 void useStore
   .getState()
   .hydrate()

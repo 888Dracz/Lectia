@@ -246,28 +246,28 @@ export function notebookMarkdown(opts: {
             e.item.style === "bold" ? `**${t}**` : e.item.style === "strike" ? `~~${t}~~` : e.item.style === "highlight" ? `==${t}==` : t;
           lines.push(`> ${styled}`);
           if (where) lines.push(`> — *${where}*`);
-          if (e.item.note) lines.push("", `📝 ${e.item.note}`);
+          if (e.item.note) lines.push("", `> ${e.item.note}`);
           lines.push("");
           break;
         }
         case "bookmark":
-          lines.push(`- 🔖 ${e.item.label} (${Math.round(e.item.percent * 100)}%)`);
+          lines.push(`- ${e.item.label} (${Math.round(e.item.percent * 100)}%)`);
           break;
         case "drawing": {
-          lines.push(`- ✍️ Trazo a mano${where ? ` en *${where}*` : ""}${e.item.text ? `: «${e.item.text.slice(0, 160)}»` : ""}`);
+          lines.push(`- Trazo a mano${where ? ` en *${where}*` : ""}${e.item.text ? `: «${e.item.text.slice(0, 160)}»` : ""}`);
           const img = e.item.mediaId && images[e.item.mediaId];
           if (img) lines.push("", `  ![Trazo a mano](${img})`, "");
           break;
         }
         case "clip": {
-          lines.push(`- ✂️ Recorte${where ? ` de *${where}*` : ""}${e.item.caption ? ` — ${e.item.caption}` : ""}`);
+          lines.push(`- Recorte${where ? ` de *${where}*` : ""}${e.item.caption ? ` — ${e.item.caption}` : ""}`);
           const img = images[e.item.mediaId];
           if (img) lines.push("", `  ![${e.item.caption || "Recorte"}](${img})`, "");
           else if (e.item.text) lines.push(`  > ${e.item.text.replace(/\s+/g, " ").slice(0, 400)}`);
           break;
         }
         case "note":
-          lines.push(`- 🗒️ ${e.item.text.replace(/\n+/g, "\n  ")}${where ? ` *(${where})*` : ""}`);
+          lines.push(`- ${e.item.text.replace(/\n+/g, "\n  ")}${where ? ` *(${where})*` : ""}`);
           break;
       }
     }

@@ -8,12 +8,13 @@ import {
 } from "../../../platform/gamebook";
 import { nodeLabel, outgoingNodes } from "../../../platform/gameUi";
 import { publishGameChapter, updateGame, usePlatform } from "../../../platform/store";
+import { Icon } from "../../icons";
 
 const PAD = 22;
 const RIGHT = 64;
 
 const TYPE_ICON = (n: GNode, status: NodeStatus) =>
-  status === "inicio" ? "▶" : n.type === "final" ? (n.ending === "bueno" ? "🌅" : n.ending === "malo" ? "💀" : "🌙") : n.type === "salida" ? "➜" : "";
+  status === "inicio" ? "▶" : n.type === "final" ? (n.ending === "bueno" ? "sunrise" : n.ending === "malo" ? "skull" : "moon") : n.type === "salida" ? "➜" : "";
 
 const STATUS_NOTE: Partial<Record<NodeStatus, string>> = { abierta: "Sin salida", rota: "Revisar", huerfana: "Suelta" };
 
@@ -200,9 +201,9 @@ export function RouteScreen({ id, chapterId }: { id: string; chapterId: string }
                 {paths
                   .filter((p) => p.e.kind === "fallo")
                   .map(({ k, mx, my }) => (
-                    <text key={`t${k}`} x={mx} y={my + 4} textAnchor="middle" fontSize="13">
-                      🎲
-                    </text>
+                    <g key={`t${k}`} transform={`translate(${mx - 7} ${my - 7})`} stroke="currentColor" fill="none" strokeWidth="2">
+                      <Icon name="dices" size={14} />
+                    </g>
                   ))}
                 {layout.looseRow >= 0 && (
                   <text x={PAD} y={layout.pos[Object.keys(layout.pos).find((k) => layout.pos[k].row === layout.looseRow) ?? ""]?.y + PAD - 8} className="rt-loose-label">
@@ -274,7 +275,7 @@ export function RouteScreen({ id, chapterId }: { id: string; chapterId: string }
             {!issues.length && <div className="faint small">Nada que revisar. ¡Buen trabajo!</div>}
             {[...errors, ...warns].map((i, k) => (
               <button key={k} className={`rt-issue ${i.level}`} disabled={!i.nodeId} onClick={() => i.nodeId && open(i.nodeId)}>
-                <span>{i.level === "error" ? "⛔" : "⚠️"}</span>
+                <span><Icon name={i.level === "error" ? "ban" : "triangle-alert"} size={15} /></span>
                 <span className="grow">
                   {i.text}
                   {i.nodeId && <small>{nodeLabel(nodes.find((n) => n.id === i.nodeId) ?? { title: "", body: "" })}</small>}

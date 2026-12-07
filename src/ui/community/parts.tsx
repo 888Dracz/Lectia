@@ -4,6 +4,7 @@ import { colorValue } from "../../community/catalog";
 import { division } from "../../community/divisions";
 import { liveStreak } from "../../community/streaks";
 import type { Liker, UserSummary } from "../../community/types";
+import { Icon } from "../icons";
 
 export function Avatar({ user, size = 44, className }: { user: Pick<UserSummary, "avatar" | "color">; size?: number; className?: string }) {
   return (
@@ -12,7 +13,7 @@ export function Avatar({ user, size = 44, className }: { user: Pick<UserSummary,
       style={{ width: size, height: size, fontSize: Math.round(size * 0.52), ["--av" as string]: colorValue(user.color) }}
       aria-hidden
     >
-      {user.avatar}
+      <Icon name={user.avatar} />
     </span>
   );
 }
@@ -106,7 +107,7 @@ export function Loading({ label = "Cargando…" }: { label?: string }) {
 export function EmptyNote({ emoji, title, children }: { emoji: string; title: string; children?: ReactNode }) {
   return (
     <div className="cm-empty">
-      <div className="cm-empty-emoji">{emoji}</div>
+      <div className="cm-empty-emoji"><Icon name={emoji} size={44} /></div>
       <b>{title}</b>
       {children && <p className="muted">{children}</p>}
     </div>
@@ -116,7 +117,7 @@ export function EmptyNote({ emoji, title, children }: { emoji: string; title: st
 export function ErrorRetry({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="cm-empty">
-      <div className="cm-empty-emoji">📡</div>
+      <div className="cm-empty-emoji"><Icon name="satellite" size={44} /></div>
       <b>No se pudo cargar</b>
       <p className="muted">Revisa tu conexión a internet.</p>
       <button className="btn btn-sm" onClick={onRetry} style={{ marginTop: 10 }}>

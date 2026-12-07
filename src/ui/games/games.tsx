@@ -190,7 +190,7 @@ export function ClozeGame({ text, onFinish }: { text: string; onFinish: Finish }
           score: finalScore,
           xp: 5 + finalHits * 3,
           headline: `${finalHits} de ${questions.length} correctas`,
-          details: [finalHits === questions.length ? "¡Perfecto! 🌟" : "Cuanto más rápido respondes, más puntos ganas."],
+          details: [finalHits === questions.length ? "¡Perfecto!" : "Cuanto más rápido respondes, más puntos ganas."],
         });
       }
     }, ok ? 650 : 1300);
@@ -436,7 +436,7 @@ export function SchulteGame({ onFinish }: { onFinish: Finish }) {
           headline: `${secs.toFixed(1)} segundos`,
           details: [
             `Errores: ${errors}`,
-            secs < 25 ? "¡Visión de halcón! 🦅" : secs < 40 ? "¡Muy bien! Intenta no mover los ojos del centro." : "Con práctica diaria bajarás de 30 segundos.",
+            secs < 25 ? "¡Visión de halcón!" : secs < 40 ? "¡Muy bien! Intenta no mover los ojos del centro." : "Con práctica diaria bajarás de 30 segundos.",
           ],
         });
       }
