@@ -10,6 +10,7 @@ import { Segmented, Switch } from "../../components/controls";
 import { Sheet } from "../../components/Sheet";
 import { FormulaInput } from "./FormulaInput";
 import { EffectList, EffectSheet, Field } from "./RuleKit";
+import { Icon } from "../../icons";
 
 type ToolMode = "habilidad" | "objeto" | "estadistica" | "nota";
 const NEW = "__new__";
@@ -152,7 +153,7 @@ export function NodeEditor({ id, chapterId, nodeId }: { id: string; chapterId: s
           <div className="ne-issues">
             {issues.map((i, k) => (
               <div key={k} className={i.level}>
-                {i.level === "error" ? "⛔" : "⚠️"} {i.text}
+                <Icon name={i.level === "error" ? "ban" : "triangle-alert"} size={15} /> {i.text}
               </div>
             ))}
           </div>
@@ -178,9 +179,9 @@ export function NodeEditor({ id, chapterId, nodeId }: { id: string; chapterId: s
                 value={node.ending ?? "neutral"}
                 onChange={(ending) => patchNode((n) => ({ ...n, ending }))}
                 options={[
-                  { value: "bueno", label: "🌅 Bueno" },
-                  { value: "malo", label: "💀 Malo" },
-                  { value: "neutral", label: "🌙 Neutro" },
+                  { value: "bueno", label: <><Icon name="sunrise" size={14} /> Bueno</> },
+                  { value: "malo", label: <><Icon name="skull" size={14} /> Malo</> },
+                  { value: "neutral", label: <><Icon name="moon" size={14} /> Neutro</> },
                 ]}
               />
             </div>
@@ -198,7 +199,7 @@ export function NodeEditor({ id, chapterId, nodeId }: { id: string; chapterId: s
               <Sparkles size={15} /> Habilidad
             </button>
             <button type="button" onClick={() => setTool("objeto")}>
-              🎒 Objeto
+              <Icon name="backpack" size={15} /> Objeto
             </button>
             <button type="button" onClick={() => setTool("estadistica")}>
               ± Estadística
@@ -213,7 +214,7 @@ export function NodeEditor({ id, chapterId, nodeId }: { id: string; chapterId: s
               {"{ }"} Valor
             </button>
             <button type="button" onClick={() => setTool("nota")}>
-              📝 Nota
+              <Icon name="notebook-pen" size={15} /> Nota
             </button>
           </div>
           <textarea
@@ -330,7 +331,7 @@ export function NodeEditor({ id, chapterId, nodeId }: { id: string; chapterId: s
         <div className="rk-pick">
           {design.stats.map((s) => (
             <button key={s.id} className="rk-pick-item" onClick={() => insertValue(s.id)}>
-              <span className="rk-pick-icon">{s.icon}</span>
+              <span className="rk-pick-icon"><Icon name={s.icon} /></span>
               <span className="grow">
                 <b>{s.name || s.id}</b>
                 <span className="faint small">
@@ -416,7 +417,7 @@ function ChoiceCard({
         {adv ? "Menos opciones" : "Condición, efectos y tirada"}
         <span className="ne-adv-tags">
           {c.condition && <i>condición</i>}
-          {c.check && <i>🎲</i>}
+          {c.check && <i><Icon name="dices" size={13} /></i>}
           {c.effects.length > 0 && <i>efectos</i>}
           {c.once && <i>1 vez</i>}
         </span>
@@ -430,7 +431,7 @@ function ChoiceCard({
               onChange={(whenLocked) => onPatch({ whenLocked })}
               options={[
                 { value: "ocultar", label: "Si no se cumple: ocultar" },
-                { value: "bloquear", label: "Mostrar bloqueada 🔒" },
+                { value: "bloquear", label: "Mostrar bloqueada" },
               ]}
             />
           )}

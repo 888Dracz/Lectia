@@ -44,7 +44,7 @@ export function NotebookSettingsSheet({ open, nb, onClose }: { open: boolean; nb
     const n = name.trim();
     if (n && n !== nb.name) {
       setNotebook(nb.bookId, { name: n.slice(0, 80) });
-      toast("Cuaderno renombrado", { icon: "📓", tone: "success" });
+      toast("Cuaderno renombrado", { icon: "notebook", tone: "success" });
     }
     onClose();
   };
@@ -149,7 +149,7 @@ export function LooseNoteSheet({
       else store.updateLooseNote(note.id, { text: t, tint, ...(link || note.chapter === undefined ? place : {}) });
     } else if (t) {
       store.addLooseNote({ bookId, text: t, tint, ...place });
-      toast("Nota pegada en tu cuaderno", { icon: "🗒️", tone: "success" });
+      toast("Nota pegada en tu cuaderno", { icon: "sticky-note", tone: "success" });
     }
     onClose();
   };
@@ -293,7 +293,7 @@ export function PhotoSheet({
                 const id = data.id;
                 useStore.getState().discardEntry(kind, id);
                 toast(isClip ? "Recorte descartado" : "Trazo descartado", {
-                  icon: "🗑️",
+                  icon: "trash-2",
                   action: { label: "Deshacer", run: () => useStore.getState().restoreEntry(kind, id) },
                 }, 5000);
                 onClose();

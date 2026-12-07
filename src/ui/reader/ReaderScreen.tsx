@@ -75,6 +75,7 @@ import { readerFont, readerTheme } from "./themes";
 import { TocSheet } from "./TocSheet";
 import { listVoices, TtsController, ttsSupported } from "./tts";
 import { Cover } from "../components/Cover";
+import { Icon } from "../icons";
 
 type SheetName = null | "toc" | "format" | "search" | "end" | "tts" | "info" | "edit" | "brightness" | "fontSize";
 type Tool = null | "draw" | "crop";
@@ -200,7 +201,7 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
   const session = useReadingSession(book.id, () => ttsState.playing || autoScroll, () => percentRef.current);
 
   useHealthAlerts(settings.breakReminderMin, settings.scheduledAlerts, session.sessionMs, (title, text) => {
-    toast(`${title}. ${text}`, { icon: "👁️" }, 8000);
+    toast(`${title}. ${text}`, { icon: "eye" }, 8000);
     systemNotify(title, text);
   });
 
@@ -282,7 +283,7 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
     const blocks = viewRef.current?.blocksFromVisible() ?? [];
     if (blocks[0]?.text) label = `${chapterTitle(loc.chapter)} — “${blocks[0].text.slice(0, 80)}${blocks[0].text.length > 80 ? "…" : ""}”`;
     store.addBookmark({ bookId: book.id, chapter: loc.chapter, fraction: loc.fraction, percent, label });
-    toast("Marcador guardado", { icon: "🔖" });
+    toast("Marcador guardado", { icon: "bookmark" });
   };
 
   const chapterTitle = (c: number) => {
@@ -406,7 +407,7 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
     if (r.words > 0) {
       useStore.getState().logRsvp(r.words, r.wpm, r.ms);
       useStore.getState().logGame("rsvp", r.wpm, 0);
-      toast(`${formatNumber(r.words)} palabras a ${r.wpm} ppm`, { icon: "⚡" });
+      toast(`${formatNumber(r.words)} palabras a ${r.wpm} ppm`, { icon: "zap" });
     }
     const b = blocks[r.blockIndex];
     if (b?.meta && r.words > 0) {
@@ -455,7 +456,7 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
 
   const onReachEnd = () => {
     if (book.status !== "finished") setSheet("end");
-    else toast("Llegaste al final del libro", { icon: "🏁" });
+    else toast("Llegaste al final del libro", { icon: "flag" });
   };
 
   const setPdfMode = (mode: "pages" | "text") => {
@@ -972,7 +973,7 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
         onClose={() => {
           const kept = useStore.getState().clips.find((c) => c.id === savedClip?.id && !c.discardedAt);
           setSavedClip(null);
-          if (kept) toast("Recorte guardado en tu cuaderno", { icon: "✂️", tone: "success", action: { label: "Ver", run: () => setNotebookOpen(true) } }, 4000);
+          if (kept) toast("Recorte guardado en tu cuaderno", { icon: "scissors", tone: "success", action: { label: "Ver", run: () => setNotebookOpen(true) } }, 4000);
         }}
       />
       <NotebookOverlay open={notebookOpen} onClose={() => setNotebookOpen(false)}>
@@ -981,10 +982,10 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
 
       <Sheet open={sheet === "end"} onClose={() => setSheet(null)}>
         <div className="end-sheet">
-          <div className="end-emoji">🏁</div>
+          <div className="end-emoji"><Icon name="flag" size={44} /></div>
           <h2 className="display">¡Llegaste al final!</h2>
           <p className="muted">
-            Terminaste <b>{book.title}</b>. ¿Lo marcamos como terminado? Ganarás 100 ✨ de polvo de hadas.
+            Terminaste <b>{book.title}</b>. ¿Lo marcamos como terminado? Ganarás 100 puntos de polvo de hadas.
           </p>
           <button
             className="btn btn-primary btn-block"

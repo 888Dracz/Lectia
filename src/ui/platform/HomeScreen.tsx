@@ -7,6 +7,7 @@ import { ANNOUNCEMENTS, AUTHORS, GENRES, genreLabel } from "../../platform/seed"
 import { allStories, recommend, searchCatalog, setHomeKind, storiesMap, topGenres, usePlatform } from "../../platform/store";
 import type { Story, StoryKind } from "../../platform/types";
 import { Carousel, DracmaAmount, StoryCard, StoryRow, UserAvatar } from "./parts";
+import { Icon } from "../icons";
 
 export function HomeScreen({ q }: { q?: string }) {
   const state = usePlatform();
@@ -24,7 +25,7 @@ export function HomeScreen({ q }: { q?: string }) {
           <DracmaAmount value={state.balance} />
         </button>
         <button className="home-me" onClick={() => navigate({ name: "me" })} aria-label="Perfil">
-          {state.account ? <UserAvatar avatar={state.account.avatar} color={state.account.color} size={34} /> : <span className="home-me-empty">👤</span>}
+          {state.account ? <UserAvatar avatar={state.account.avatar} color={state.account.color} size={34} /> : <span className="home-me-empty"><Icon name="user-round" size={18} /></span>}
         </button>
       </header>
 
@@ -90,7 +91,7 @@ function SearchResults({ q }: { q: string }) {
         <div className="genre-grid">
           {GENRES.map((g) => (
             <button key={g.id} className="genre-tile" onClick={() => navigate({ name: "home", q: g.label }, { replace: true })}>
-              <span>{g.emoji}</span>
+              <span><Icon name={g.emoji} /></span>
               {g.label}
             </button>
           ))}
@@ -168,7 +169,7 @@ function Announcements() {
               <span className="ad-sub">{a.text}</span>
               <span className="ad-cta">{a.cta}</span>
             </span>
-            <span className="ad-emoji">{a.emoji}</span>
+            <span className="ad-emoji"><Icon name={a.emoji} /></span>
           </button>
         ))}
       </div>
@@ -247,7 +248,7 @@ function Feed({ kind }: { kind: StoryKind }) {
         ))}
       </Carousel>
       {byGenre.map(({ g, list }) => (
-        <Carousel key={g.id} eyebrow={`${g.emoji} ${g.label}`} title={GENRE_TITLES[g.id] ?? g.label}>
+        <Carousel key={g.id} eyebrow={g.label} title={GENRE_TITLES[g.id] ?? g.label}>
           {list.map((s) => (
             <StoryCard key={s.id} story={s} />
           ))}

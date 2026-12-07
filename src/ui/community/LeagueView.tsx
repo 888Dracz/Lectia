@@ -6,6 +6,7 @@ import { refreshLeague, reportError, useCommunity } from "../../community/store"
 import { navigate } from "../../lib/router";
 import { formatNumber } from "../../lib/util";
 import { Avatar, DivisionBadge, ErrorRetry, Loading, StreakChip } from "./parts";
+import { Icon } from "../icons";
 
 const OUTCOME = {
   promoted: { text: "subiste", icon: <ArrowUp size={14} /> },
@@ -73,10 +74,10 @@ export function LeagueView() {
 
       {!league.joined ? (
         <div className="card league-join">
-          <div className="league-join-emoji">📖</div>
+          <div className="league-join-emoji"><Icon name="book-open" size={44} /></div>
           <b>Lee o entrena para entrar a la liga de esta semana</b>
           <p className="muted">
-            Con tu primer polvo de hadas ✨ de la semana entrarás a un grupo de hasta {GROUP_SIZE} lectores de la división {div.name}. Cada minuto de lectura y cada
+            Con tu primer polvo de hadas de la semana entrarás a un grupo de hasta {GROUP_SIZE} lectores de la división {div.name}. Cada minuto de lectura y cada
             minijuego suman.
           </p>
           <button className="btn btn-primary" onClick={() => navigate({ name: "library" })}>

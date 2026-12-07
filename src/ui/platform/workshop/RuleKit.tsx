@@ -3,10 +3,11 @@
 import { ArrowDown, ArrowUp, EyeOff, Minus, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { ITEM_CATEGORIES, slugId, type Effect, type GameDesign, type ItemCategory, type ItemDef, type Modifier, type SkillDef, type StatDef } from "../../../platform/gamebook";
-import { describeEffect, EMOJI_CHOICES, emptyItem, emptySkill } from "../../../platform/gameUi";
+import { describeEffect, emptyItem, emptySkill } from "../../../platform/gameUi";
 import { Segmented, Switch } from "../../components/controls";
 import { Sheet } from "../../components/Sheet";
 import { FormulaInput } from "./FormulaInput";
+import { GAME_ICONS, Icon } from "../../icons";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -33,11 +34,11 @@ export function SwitchRow({ label, hint, on, onChange, disabled }: { label: stri
 export function IconPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="rk-icons">
-      <input className="field rk-icon-input" value={value} maxLength={4} onChange={(e) => onChange(e.target.value)} aria-label="Icono" />
+      <span className="rk-icon-input" aria-label="Icono elegido"><Icon name={value} size={24} /></span>
       <div className="rk-icon-row">
-        {EMOJI_CHOICES.map((e) => (
+        {GAME_ICONS.map((e) => (
           <button type="button" key={e} className={value === e ? "on" : ""} onClick={() => onChange(e)} aria-label={`Icono ${e}`}>
-            {e}
+            <Icon name={e} />
           </button>
         ))}
       </div>
@@ -58,7 +59,7 @@ export function ModifiersEditor({ design, value, onChange }: { design: GameDesig
               {!design.stats.some((s) => s.id === m.stat) && <option value={m.stat}>{m.stat || "Elige…"}</option>}
               {design.stats.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.icon} {s.name || s.id}
+                  <Icon name={s.icon} /> {s.name || s.id}
                 </option>
               ))}
             </select>
@@ -205,7 +206,7 @@ export function ItemForm({ draft, onChange, design }: { draft: ItemDef; onChange
         <div className="rk-chips">
           {(Object.keys(ITEM_CATEGORIES) as ItemCategory[]).map((c) => (
             <button type="button" key={c} className={`chip ${draft.category === c ? "active" : ""}`} onClick={() => set({ category: c })}>
-              {ITEM_CATEGORIES[c].emoji} {ITEM_CATEGORIES[c].label}
+              <Icon name={ITEM_CATEGORIES[c].emoji} /> {ITEM_CATEGORIES[c].label}
             </button>
           ))}
         </div>
@@ -238,7 +239,7 @@ export function EffectCard({ design, effect, onEdit, onRemove, onUp, onDown }: {
   const v = describeEffect(design, effect);
   return (
     <div className={`rk-effect ${v.tone}`}>
-      <span className="rk-effect-icon">{v.icon}</span>
+      <span className="rk-effect-icon"><Icon name={v.icon} /></span>
       <span className="grow rk-effect-text">
         {v.text}
         {v.hidden && (
@@ -315,9 +316,9 @@ export function EffectList({
         <div className="rk-menu">
           {[
             { m: "estadistica" as const, icon: "±", t: "Cambiar una estadística", s: "Ganar o perder vida, dinero, fama…" },
-            { m: "habilidad" as const, icon: "✨", t: "Dar o quitar una habilidad", s: "Elige una existente o crea una nueva" },
-            { m: "objeto" as const, icon: "🎒", t: "Dar o quitar un objeto", s: "Elige uno existente o crea uno nuevo" },
-            ...(noNotes ? [] : [{ m: "nota" as const, icon: "📝", t: "Nota para el lector", s: "Una tarjeta con un texto" }]),
+            { m: "habilidad" as const, icon: "sparkles", t: "Dar o quitar una habilidad", s: "Elige una existente o crea una nueva" },
+            { m: "objeto" as const, icon: "backpack", t: "Dar o quitar un objeto", s: "Elige uno existente o crea uno nuevo" },
+            ...(noNotes ? [] : [{ m: "nota" as const, icon: "notebook-pen", t: "Nota para el lector", s: "Una tarjeta con un texto" }]),
           ].map((o) => (
             <button
               type="button"
@@ -328,7 +329,7 @@ export function EffectList({
                 setSheet({ mode: o.m, index: null });
               }}
             >
-              <span className="rk-menu-icon">{o.icon}</span>
+              <span className="rk-menu-icon"><Icon name={o.icon} /></span>
               <span>
                 <b>{o.t}</b>
                 <span className="faint small">{o.s}</span>
@@ -402,7 +403,7 @@ function StatEffect({ design, initial, onSubmit }: { design: GameDesign; initial
         <div className="rk-chips wrap">
           {choices.map((s) => (
             <button type="button" key={s.id} className={`chip ${stat === s.id ? "active" : ""}`} onClick={() => setStat(s.id)}>
-              {s.icon} {s.name || s.id}
+              <Icon name={s.icon} /> {s.name || s.id}
             </button>
           ))}
         </div>
@@ -425,7 +426,7 @@ function StatEffect({ design, initial, onSubmit }: { design: GameDesign; initial
       </Field>
       <FormulaInput label="Valor" design={design} value={value} onChange={setValue} placeholder="5, −2 o dado(1,6)" />
       <div className={`rk-preview ${view.tone}`}>
-        <span>{view.icon}</span> {view.text}
+        <span><Icon name={view.icon} /></span> {view.text}
       </div>
       <button className="btn btn-primary btn-block" disabled={!stat || !value.trim()} onClick={() => onSubmit(eff)}>
         {initial ? "Guardar" : "Añadir efecto"}
@@ -459,7 +460,7 @@ function SkillEffect({ design, initial, onDesign, onSubmit }: { design: GameDesi
           <div className="rk-pick">
             {list.map((s) => (
               <button type="button" key={s.id} className={`rk-pick-item ${init?.id === s.id ? "on" : ""}`} onClick={() => onSubmit({ kind: "skill", id: s.id, remove })}>
-                <span className="rk-pick-icon">{s.icon}</span>
+                <span className="rk-pick-icon"><Icon name={s.icon} /></span>
                 <span className="grow">
                   <b>{s.name || s.id}</b>
                   {s.description && <span className="faint small ellipsis">{s.description}</span>}
@@ -534,7 +535,7 @@ function ItemEffect({ design, initial, onDesign, onSubmit }: { design: GameDesig
           <div className="rk-pick">
             {list.map((s) => (
               <button type="button" key={s.id} className={`rk-pick-item ${init?.id === s.id ? "on" : ""}`} onClick={() => onSubmit({ kind: "item", id: s.id, qty: signed })}>
-                <span className="rk-pick-icon">{s.icon}</span>
+                <span className="rk-pick-icon"><Icon name={s.icon} /></span>
                 <span className="grow">
                   <b>{s.name || s.id}</b>
                   <span className="faint small ellipsis">{ITEM_CATEGORIES[s.category].label}{s.description ? ` · ${s.description}` : ""}</span>

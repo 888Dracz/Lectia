@@ -9,6 +9,7 @@ import { Bar } from "../components/controls";
 import { storiesMap, usePlatform } from "../../platform/store";
 import { Sheet } from "../components/Sheet";
 import { GAMES } from "./catalog";
+import { Icon } from "../icons";
 
 export function TrainScreen() {
   const progress = useStore((s) => s.progress);
@@ -45,7 +46,7 @@ export function TrainScreen() {
       <header className="screen-header">
         <h1 className="screen-title">Juegos</h1>
         <button className="train-level" onClick={() => navigate({ name: "progress" })} aria-label="Ver progreso">
-          <span>{lvl.rank.emoji}</span>
+          <span><Icon name={lvl.rank.emoji} /></span>
           <span>Nv. {lvl.level}</span>
           <span className="train-level-bar">
             <span style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
@@ -66,7 +67,7 @@ export function TrainScreen() {
           return (
             <button key={g.id} className="train-item" onClick={() => navigate({ name: "game", game: g.id })}>
               <span className="train-icon" style={{ background: g.gradient }}>
-                {g.emoji}
+                <Icon name={g.emoji} />
               </span>
               <span className="train-text">
                 <b>{g.title}</b>
@@ -92,7 +93,7 @@ export function TrainScreen() {
       <Sheet open={pickSource} onClose={() => setPickSource(false)} title="Practicar con">
         <div className="list">
           <button className="list-item" onClick={() => pick("classics")}>
-            <span className="li-icon emoji">📜</span>
+            <span className="li-icon"><Icon name="scroll" size={19} /></span>
             <span className="li-main">
               <div className="li-title">Textos clásicos</div>
               <div className="li-sub">Fragmentos de dominio público y relatos de Lectia</div>
@@ -109,7 +110,7 @@ export function TrainScreen() {
               {lectia.map((st) => (
                 <button key={st.id} className="list-item" onClick={() => pick(`story:${st.id}`)}>
                   <span className="li-icon emoji" style={{ background: `linear-gradient(160deg, ${st.cover.from}, ${st.cover.to})` }}>
-                    {st.cover.emoji}
+                    <Icon name={st.cover.emoji} />
                   </span>
                   <span className="li-main">
                     <div className="li-title ellipsis">{st.title}</div>
@@ -154,12 +155,12 @@ export function QuestList({ quests, done }: { quests: ReturnType<typeof dailyQue
         const complete = done.includes(q.id) || q.progress >= q.target;
         return (
           <div key={q.id} className={`quest ${complete ? "done" : ""}`}>
-            <div className="quest-icon">{complete ? "✅" : q.icon}</div>
+            <div className="quest-icon"><Icon name={complete ? "circle-check" : q.icon} /></div>
             <div className="quest-main">
               <div className="quest-title">{q.title}</div>
               <Bar value={q.progress / q.target} />
             </div>
-            <div className="quest-xp">+{q.xp} ✨</div>
+            <div className="quest-xp">+{q.xp} <Icon name="sparkles" size={13} /></div>
           </div>
         );
       })}

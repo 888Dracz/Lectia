@@ -4,6 +4,7 @@ import { goBack, navigate } from "../../lib/router";
 import { currentNode, designOf, endingKeys, useItem } from "../../platform/gamebook";
 import { continueChapter, persistPlay, playAllocate, playBegin, playChoice, startGame, storyById, usePlatform } from "../../platform/store";
 import { GameView } from "./GameView";
+import { Icon } from "../icons";
 
 export function BookgamePlayer({ id }: { id: string }) {
   const state = usePlatform();
@@ -55,7 +56,7 @@ export function BookgamePlayer({ id }: { id: string }) {
     return (
       <div className="screen">
         <div className="empty">
-          <div className="empty-art">⏳</div>
+          <div className="empty-art"><Icon name="hourglass" size={44} /></div>
           <h2>Continuará…</h2>
           <p>El autor retiró «{chapter.title}» por ahora. Tu avance está guardado y podrás seguir cuando vuelva a publicarlo.</p>
           <div className="actions">

@@ -175,26 +175,26 @@ export function writerStats(i: WriterInput, now = Date.now()): StatAxis[] {
 }
 
 const READER_CLASSES: Record<string, [string, string]> = {
-  speed: ["Relámpago", "⚡"],
-  focus: ["Monje lector", "🧘"],
-  demand: ["Crítico implacable", "🧐"],
-  support: ["Mecenas", "💛"],
-  explore: ["Nómada de géneros", "🧭"],
+  speed: ["Relámpago", "zap"],
+  focus: ["Monje lector", "flower"],
+  demand: ["Crítico implacable", "eye"],
+  support: ["Mecenas", "heart"],
+  explore: ["Nómada de géneros", "compass"],
 };
 const WRITER_CLASSES: Record<string, [string, string]> = {
-  constancy: ["Forjador", "⚒️"],
-  production: ["Pluma prolífica", "🪶"],
-  reach: ["Faro", "🗼"],
-  connection: ["Juglar", "🎻"],
-  retention: ["Hechicero de tramas", "🔮"],
-  rating: ["Maestro narrador", "🏅"],
+  constancy: ["Forjador", "hammer"],
+  production: ["Pluma prolífica", "feather"],
+  reach: ["Faro", "radio"],
+  connection: ["Juglar", "music"],
+  retention: ["Hechicero de tramas", "gem"],
+  rating: ["Maestro narrador", "medal"],
 };
 
 /** Clase de rol según la estadística dominante. */
 export function roleClass(axes: StatAxis[], writer: boolean): { name: string; emoji: string; power: number } {
   const power = Math.round(axes.reduce((a, x) => a + x.value, 0) / Math.max(1, axes.length));
   const top = [...axes].sort((a, b) => b.value - a.value)[0];
-  if (!top || top.value < 8) return { name: writer ? "Escritor novato" : "Lector novato", emoji: "🌱", power };
-  const [name, emoji] = (writer ? WRITER_CLASSES : READER_CLASSES)[top.id] ?? ["Aventurero", "✨"];
+  if (!top || top.value < 8) return { name: writer ? "Escritor novato" : "Lector novato", emoji: "sprout", power };
+  const [name, emoji] = (writer ? WRITER_CLASSES : READER_CLASSES)[top.id] ?? ["Aventurero", "sparkles"];
   return { name, emoji, power };
 }

@@ -91,7 +91,7 @@ describe("cuadernos", () => {
     expect(md).toContain("## Resaltados");
     expect(md).toContain("==Texto número h1 para probar==");
     expect(md).toContain("**Texto número h3 para probar**");
-    expect(md).toContain("📝 me encantó");
+    expect(md).toContain("> me encantó");
     expect(md).toContain("![Mapa](imagenes/m.png)");
     expect(md).not.toContain("h4");
   });

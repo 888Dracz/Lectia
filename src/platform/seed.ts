@@ -3,27 +3,27 @@
 import type { Announcement, Author, Chapter, Comment, GameNode, Story } from "./types";
 
 export const GENRES: { id: string; label: string; emoji: string }[] = [
-  { id: "romance", label: "Romance", emoji: "💘" },
-  { id: "fantasia", label: "Fantasía", emoji: "🐉" },
-  { id: "misterio", label: "Misterio", emoji: "🕵️" },
-  { id: "cienciaficcion", label: "Ciencia ficción", emoji: "🚀" },
-  { id: "terror", label: "Terror", emoji: "🕯️" },
-  { id: "aventura", label: "Aventura", emoji: "🧭" },
-  { id: "drama", label: "Drama", emoji: "🎭" },
-  { id: "humor", label: "Humor", emoji: "😂" },
-  { id: "fanfic", label: "Fanfic", emoji: "✨" },
-  { id: "historica", label: "Histórica", emoji: "🏛️" },
+  { id: "romance", label: "Romance", emoji: "heart" },
+  { id: "fantasia", label: "Fantasía", emoji: "wand-sparkles" },
+  { id: "misterio", label: "Misterio", emoji: "search" },
+  { id: "cienciaficcion", label: "Ciencia ficción", emoji: "rocket" },
+  { id: "terror", label: "Terror", emoji: "lamp" },
+  { id: "aventura", label: "Aventura", emoji: "compass" },
+  { id: "drama", label: "Drama", emoji: "drama" },
+  { id: "humor", label: "Humor", emoji: "laugh" },
+  { id: "fanfic", label: "Fanfic", emoji: "sparkles" },
+  { id: "historica", label: "Histórica", emoji: "landmark" },
 ];
 
 export const genreLabel = (id: string) => GENRES.find((g) => g.id === id)?.label ?? id;
 
 export const AUTHORS: Author[] = [
-  { id: "a-luna", username: "luna_escribe", name: "Luna Ferrer", avatar: "🌙", color: "#9b8cff", bio: "Escribo romances con lluvia y finales que duelen bonito.", role: "writer", followers: 48210, following: 112 },
-  { id: "a-tomas", username: "tomas_noir", name: "Tomás Vidal", avatar: "🕵️", color: "#6aa8ff", bio: "Misterio, ciudades mojadas y detectives cansados.", role: "writer", followers: 21877, following: 64 },
-  { id: "a-iris", username: "iris_dragones", name: "Iris Montiel", avatar: "🐉", color: "#45d0c1", bio: "Reinos, dragones y mapas dibujados a mano.", role: "writer", followers: 90311, following: 201 },
-  { id: "a-nico", username: "nico_estelar", name: "Nicolás Rey", avatar: "🚀", color: "#ff9f43", bio: "Ciencia ficción y bookgames donde tú decides.", role: "writer", followers: 15402, following: 87 },
-  { id: "a-vale", username: "vale_sombras", name: "Valentina Cruz", avatar: "🕯️", color: "#ff6b6b", bio: "Si no te da miedo apagar la luz, no terminé el capítulo.", role: "writer", followers: 33590, following: 45 },
-  { id: "a-sam", username: "samu_risas", name: "Samuel Ortega", avatar: "😂", color: "#4fd68a", bio: "Comedia para leer en el bus sin pasar vergüenza (spoiler: la pasarás).", role: "writer", followers: 8740, following: 300 },
+  { id: "a-luna", username: "luna_escribe", name: "Luna Ferrer", avatar: "moon", color: "#9b8cff", bio: "Escribo romances con lluvia y finales que duelen bonito.", role: "writer", followers: 48210, following: 112 },
+  { id: "a-tomas", username: "tomas_noir", name: "Tomás Vidal", avatar: "search", color: "#6aa8ff", bio: "Misterio, ciudades mojadas y detectives cansados.", role: "writer", followers: 21877, following: 64 },
+  { id: "a-iris", username: "iris_dragones", name: "Iris Montiel", avatar: "wand-sparkles", color: "#45d0c1", bio: "Reinos, dragones y mapas dibujados a mano.", role: "writer", followers: 90311, following: 201 },
+  { id: "a-nico", username: "nico_estelar", name: "Nicolás Rey", avatar: "rocket", color: "#ff9f43", bio: "Ciencia ficción y bookgames donde tú decides.", role: "writer", followers: 15402, following: 87 },
+  { id: "a-vale", username: "vale_sombras", name: "Valentina Cruz", avatar: "lamp", color: "#ff6b6b", bio: "Si no te da miedo apagar la luz, no terminé el capítulo.", role: "writer", followers: 33590, following: 45 },
+  { id: "a-sam", username: "samu_risas", name: "Samuel Ortega", avatar: "laugh", color: "#4fd68a", bio: "Comedia para leer en el bus sin pasar vergüenza (spoiler: la pasarás).", role: "writer", followers: 8740, following: 300 },
 ];
 
 export const authorById = (id: string) => AUTHORS.find((a) => a.id === id);
@@ -66,7 +66,7 @@ export const SEED_STORIES: Story[] = [
     id: lluvia, kind: "book", title: "Lluvia en la calle Ocho", authorId: "a-luna",
     synopsis: "Mara vuelve a su ciudad para vender la librería de su abuela. No contaba con que el chico del café de enfrente guardara las cartas que ella nunca leyó.",
     genres: ["romance", "drama"], tags: ["amor", "segundasoportunidades", "librerias"],
-    cover: { from: "#ff7aa2", to: "#6c58e0", emoji: "☔", style: "script" }, mature: false, status: "ongoing",
+    cover: { from: "#ff7aa2", to: "#6c58e0", emoji: "umbrella", style: "script" }, mature: false, status: "ongoing",
     reads: 4_110_000, likes: 312_000, fullPrice: 0, age: 120,
     chapters: [
       ch(lluvia, 0, "El cartel de «Se vende»", extend(
@@ -94,7 +94,7 @@ export const SEED_STORIES: Story[] = [
     id: reino, kind: "book", title: "La corona de ceniza", authorId: "a-iris",
     synopsis: "En un reino donde los dragones murieron hace siglos, una ladrona encuentra un huevo que todavía late. Ahora todos los tronos del continente la buscan.",
     genres: ["fantasia", "aventura"], tags: ["dragones", "reinos", "magia"],
-    cover: { from: "#3a1c4a", to: "#f07b3f", emoji: "🐉", style: "serif" }, mature: false, status: "ongoing",
+    cover: { from: "#3a1c4a", to: "#f07b3f", emoji: "wand-sparkles", style: "serif" }, mature: false, status: "ongoing",
     reads: 8_130_000, likes: 640_000, fullPrice: 120, age: 300,
     chapters: [
       ch(reino, 0, "El huevo en la cripta", extend(
@@ -119,7 +119,7 @@ export const SEED_STORIES: Story[] = [
     id: ciudad, kind: "book", title: "Ciudad sin sombras", authorId: "a-tomas",
     synopsis: "En la ciudad donde nunca anochece, un detective investiga a una víctima que no proyecta sombra. Y no es la única.",
     genres: ["misterio", "cienciaficcion"], tags: ["detective", "noir", "distopia"],
-    cover: { from: "#0f2027", to: "#2c5364", emoji: "🕵️", style: "sans" }, mature: false, status: "complete",
+    cover: { from: "#0f2027", to: "#2c5364", emoji: "search", style: "sans" }, mature: false, status: "complete",
     reads: 2_480_000, likes: 190_000, fullPrice: 0, age: 400,
     chapters: [
       ch(ciudad, 0, "Mediodía eterno", extend(
@@ -138,7 +138,7 @@ export const SEED_STORIES: Story[] = [
     id: casa, kind: "book", title: "La casa que respira", authorId: "a-vale",
     synopsis: "Los Ibarra compraron la casa por un precio absurdo. Nadie les dijo que las paredes se mueven por la noche, como un pecho que sube y baja.",
     genres: ["terror", "misterio"], tags: ["casaembrujada", "familia", "suspenso"],
-    cover: { from: "#1a1a1a", to: "#7a1f2b", emoji: "🏚️", style: "serif" }, mature: true, status: "ongoing",
+    cover: { from: "#1a1a1a", to: "#7a1f2b", emoji: "house", style: "serif" }, mature: true, status: "ongoing",
     reads: 616_000, likes: 54_000, fullPrice: 0, age: 90,
     chapters: [
       ch(casa, 0, "Precio de ganga", extend(
@@ -157,7 +157,7 @@ export const SEED_STORIES: Story[] = [
     id: boda, kind: "book", title: "La boda de mi ex (y yo de dama de honor)", authorId: "a-sam",
     synopsis: "Sofi perdió una apuesta y ahora tiene que ser dama de honor en la boda de su ex. Lo que puede salir mal, saldrá peor.",
     genres: ["humor", "romance"], tags: ["comedia", "bodas", "enemiestolovers"],
-    cover: { from: "#ffd98a", to: "#ff7aa2", emoji: "💐", style: "script" }, mature: false, status: "ongoing",
+    cover: { from: "#ffd98a", to: "#ff7aa2", emoji: "flower-2", style: "script" }, mature: false, status: "ongoing",
     reads: 910_000, likes: 120_000, fullPrice: 0, age: 60,
     chapters: [
       ch(boda, 0, "La apuesta", extend(
@@ -174,7 +174,7 @@ export const SEED_STORIES: Story[] = [
     id: estacion, kind: "book", title: "Estación orbital Kepler", authorId: "a-nico",
     synopsis: "Ciento doce personas viven en una estación al borde del sistema solar. Una mañana, son ciento trece.",
     genres: ["cienciaficcion", "misterio"], tags: ["espacio", "suspenso", "ia"],
-    cover: { from: "#0b1d3a", to: "#45d0c1", emoji: "🛰️", style: "sans" }, mature: false, status: "ongoing",
+    cover: { from: "#0b1d3a", to: "#45d0c1", emoji: "satellite", style: "sans" }, mature: false, status: "ongoing",
     reads: 1_860_000, likes: 150_000, fullPrice: 0, age: 200,
     chapters: [
       ch(estacion, 0, "Recuento", extend(
@@ -190,7 +190,7 @@ export const SEED_STORIES: Story[] = [
     id: faro, kind: "book", title: "El faro de las cartas", authorId: "a-luna",
     synopsis: "Cada carta que llega al faro es de alguien que no sabe a quién escribirle. La farera las responde todas. Hasta que una le responde a ella.",
     genres: ["romance", "historica"], tags: ["epistolar", "mar", "amor"],
-    cover: { from: "#2a7de1", to: "#f2b544", emoji: "💌", style: "serif" }, mature: false, status: "complete",
+    cover: { from: "#2a7de1", to: "#f2b544", emoji: "mail", style: "serif" }, mature: false, status: "complete",
     reads: 2_930_000, likes: 260_000, fullPrice: 0, age: 500,
     chapters: [
       ch(faro, 0, "Correo sin destinatario", extend(
@@ -205,7 +205,7 @@ export const SEED_STORIES: Story[] = [
     id: espejo, kind: "book", title: "El espejo del tercer piso", authorId: "a-vale",
     synopsis: "En el internado Santa Cruz hay un espejo que muestra cómo vas a morir. Las alumnas de último año tienen una tradición: mirarse en él antes de graduarse.",
     genres: ["terror", "drama"], tags: ["internado", "maldicion", "amistad"],
-    cover: { from: "#2b2b2b", to: "#9b8cff", emoji: "🪞", style: "serif" }, mature: true, status: "ongoing",
+    cover: { from: "#2b2b2b", to: "#9b8cff", emoji: "frame", style: "serif" }, mature: true, status: "ongoing",
     reads: 411_000, likes: 38_000, fullPrice: 0, age: 40,
     chapters: [
       ch(espejo, 0, "La tradición", extend(
@@ -217,7 +217,7 @@ export const SEED_STORIES: Story[] = [
     id: mapa, kind: "book", title: "El cartógrafo de sueños", authorId: "a-iris",
     synopsis: "Teodoro dibuja mapas de los sueños ajenos por encargo. Un día, un cliente le pide el mapa de un sueño que todavía no ha tenido.",
     genres: ["fantasia", "drama"], tags: ["sueños", "magia", "viajes"],
-    cover: { from: "#43cea2", to: "#185a9d", emoji: "🗺️", style: "script" }, mature: false, status: "ongoing",
+    cover: { from: "#43cea2", to: "#185a9d", emoji: "map", style: "script" }, mature: false, status: "ongoing",
     reads: 2_400_000, likes: 201_000, fullPrice: 60, age: 150,
     chapters: [
       ch(mapa, 0, "El oficio", extend(
@@ -232,7 +232,7 @@ export const SEED_STORIES: Story[] = [
     id: mercado, kind: "book", title: "El mercado de los relojes", authorId: "a-tomas",
     synopsis: "En un mercado de Valparaíso se venden relojes que adelantan la vida de quien los usa. Una periodista decide comprarse uno.",
     genres: ["misterio", "fantasia"], tags: ["tiempo", "periodismo", "realismomagico"],
-    cover: { from: "#8e5b2f", to: "#f2b544", emoji: "⏳", style: "serif" }, mature: false, status: "ongoing",
+    cover: { from: "#8e5b2f", to: "#f2b544", emoji: "hourglass", style: "serif" }, mature: false, status: "ongoing",
     reads: 6_660_000, likes: 520_000, fullPrice: 0, age: 220,
     chapters: [
       ch(mercado, 0, "Puesto 44", extend(
@@ -245,7 +245,7 @@ export const SEED_STORIES: Story[] = [
     id: nave, kind: "bookgame", title: "Última señal", authorId: "a-nico",
     synopsis: "Eres la única persona despierta en una nave colonia. Una señal llega desde un planeta que no debería existir. Tú decides qué hacer.",
     genres: ["cienciaficcion", "aventura"], tags: ["tudecides", "espacio", "supervivencia"],
-    cover: { from: "#0b1d3a", to: "#9b6bff", emoji: "📡", style: "sans" }, mature: false, status: "complete",
+    cover: { from: "#0b1d3a", to: "#9b6bff", emoji: "satellite", style: "sans" }, mature: false, status: "complete",
     reads: 735_000, likes: 81_000, fullPrice: 0, age: 100,
     chapters: [],
     nodes: [
@@ -264,7 +264,7 @@ export const SEED_STORIES: Story[] = [
     id: cripta, kind: "bookgame", title: "La cripta del rey sin nombre", authorId: "a-iris",
     synopsis: "Un mapa, una antorcha y tres puertas. Explora la cripta, elige bien y sal con vida… o con la corona.",
     genres: ["fantasia", "terror"], tags: ["tudecides", "mazmorra", "aventura"],
-    cover: { from: "#3a1c4a", to: "#c9850c", emoji: "👑", style: "serif" }, mature: false, status: "complete",
+    cover: { from: "#3a1c4a", to: "#c9850c", emoji: "crown", style: "serif" }, mature: false, status: "complete",
     reads: 1_120_000, likes: 99_000, fullPrice: 0, age: 180,
     chapters: [],
     nodes: [
@@ -282,18 +282,18 @@ export const SEED_STORIES: Story[] = [
 ];
 
 export const SEED_COMMENTS: Comment[] = [
-  { id: "cm1", storyId: lluvia, chapterId: `${lluvia}-c1`, authorId: "a-tomas", text: "Ese final con la carta entre Neruda y Storni… me dolió el corazón 😭", at: now - 20 * DAY, likes: 340 },
+  { id: "cm1", storyId: lluvia, chapterId: `${lluvia}-c1`, authorId: "a-tomas", text: "Ese final con la carta entre Neruda y Storni… me dolió el corazón", at: now - 20 * DAY, likes: 340 },
   { id: "cm2", storyId: lluvia, chapterId: `${lluvia}-c2`, authorId: "a-iris", text: "Teo es el mejor personaje que has escrito, Luna.", at: now - 9 * DAY, likes: 128 },
   { id: "cm3", storyId: reino, chapterId: `${reino}-c4`, authorId: "a-sam", text: "UN DRAGÓN QUE ESTORNUDA CHISPAS. Necesito un peluche ya.", at: now - 3 * DAY, likes: 902 },
   { id: "cm4", storyId: reino, chapterId: null, authorId: "a-luna", text: "La construcción del mundo es preciosa. ¡Sigue así!", at: now - 30 * DAY, likes: 77 },
   { id: "cm5", storyId: casa, chapterId: `${casa}-c3`, authorId: "a-nico", text: "Leí esto a las 3 am. Error. Gran error.", at: now - 1 * DAY, likes: 210 },
-  { id: "cm6", storyId: nave, chapterId: null, authorId: "a-vale", text: "Llegué al final de la biblioteca en el tercer intento 🙌", at: now - 5 * DAY, likes: 66 },
+  { id: "cm6", storyId: nave, chapterId: null, authorId: "a-vale", text: "Llegué al final de la biblioteca en el tercer intento", at: now - 5 * DAY, likes: 66 },
 ];
 
 export const ANNOUNCEMENTS: Announcement[] = [
-  { id: "ad-premios", eyebrow: "Premios Lectia 2026", title: "¡Ya tenemos ganadores!", text: "Las historias más destacadas del año, elegidas por la comunidad.", cta: "Ver ganadores", from: "#d6457a", to: "#6c58e0", emoji: "🏆", storyId: reino },
-  { id: "ad-bookgame", eyebrow: "Nuevo en Lectia", title: "Bookgames: tú decides", text: "Historias donde cada decisión cambia el final. Prueba «Última señal».", cta: "Jugar ahora", from: "#0b1d3a", to: "#9b6bff", emoji: "🎲", storyId: nave },
-  { id: "ad-escribe", eyebrow: "Tus historias", title: "Publica tu novela", text: "Sube capítulos, gana lectores y recibe Dracmas de tus fans.", cta: "Empezar a escribir", from: "#f2b544", to: "#f07b3f", emoji: "✍️" },
+  { id: "ad-premios", eyebrow: "Premios Lectia 2026", title: "¡Ya tenemos ganadores!", text: "Las historias más destacadas del año, elegidas por la comunidad.", cta: "Ver ganadores", from: "#d6457a", to: "#6c58e0", emoji: "trophy", storyId: reino },
+  { id: "ad-bookgame", eyebrow: "Nuevo en Lectia", title: "Bookgames: tú decides", text: "Historias donde cada decisión cambia el final. Prueba «Última señal».", cta: "Jugar ahora", from: "#0b1d3a", to: "#9b6bff", emoji: "dices", storyId: nave },
+  { id: "ad-escribe", eyebrow: "Tus historias", title: "Publica tu novela", text: "Sube capítulos, gana lectores y recibe Dracmas de tus fans.", cta: "Empezar a escribir", from: "#f2b544", to: "#f07b3f", emoji: "pen-line" },
 ];
 
 /** Equivalencia de los paquetes de Dracmas (moneda de Lectia). */

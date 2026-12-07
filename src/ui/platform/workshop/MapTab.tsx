@@ -12,6 +12,7 @@ import { confirmDialog } from "../../components/Dialog";
 import { Sheet } from "../../components/Sheet";
 import { Segmented } from "../../components/controls";
 import { CsvInput, EmptyState, Lbl, useStoryBible } from "./BibleKit";
+import { Icon } from "../../icons";
 
 const W = 1000;
 const H = 700;
@@ -225,7 +226,7 @@ export function MapTab({ storyId }: { storyId: string }) {
                   <g transform={`translate(${mx},${my})`}>
                     <rect className="mp-tag" x={-34 * k} y={-10 * k} width={68 * k} height={20 * k} rx={10 * k} />
                     <text className="mp-tag-text" textAnchor="middle" dy="0.34em" fontSize={11.5 * k}>
-                      {TRAVEL_LABEL[p.mode].emoji} {fmtKm(pathKm(bible, p))} km
+                      <Icon name={TRAVEL_LABEL[p.mode].emoji} /> {fmtKm(pathKm(bible, p))} km
                     </text>
                   </g>
                 </g>
@@ -253,7 +254,7 @@ export function MapTab({ storyId }: { storyId: string }) {
                 >
                   <circle r={21 * k} className="mp-dot" strokeWidth={3 * k} />
                   <text textAnchor="middle" dy="0.36em" fontSize={21 * k} className="mp-emoji">
-                    {PLACE_EMOJI[p.kind]}
+                    <Icon name={PLACE_EMOJI[p.kind]} />
                   </text>
                   <text textAnchor="middle" y={36 * k} fontSize={14 * k} className="mp-name" strokeWidth={4 * k}>
                     {p.name || "Sin nombre"}
@@ -345,12 +346,12 @@ export function MapTab({ storyId }: { storyId: string }) {
       <section className="section">
         <div className="section-title">Lugares ({places.length})</div>
         {!places.length ? (
-          <EmptyState emoji="🗺️" title="Aún no hay lugares" text="Crea tu primer lugar: una ciudad, un bosque, una cueva… Luego únelos con caminos." action={<button className="btn btn-primary" onClick={() => addPlaceAt(W / 2, H / 2)}>Añadir primer lugar</button>} />
+          <EmptyState emoji="map" title="Aún no hay lugares" text="Crea tu primer lugar: una ciudad, un bosque, una cueva… Luego únelos con caminos." action={<button className="btn btn-primary" onClick={() => addPlaceAt(W / 2, H / 2)}>Añadir primer lugar</button>} />
         ) : (
           <div className="mp-list">
             {places.map((p) => (
               <button key={p.id} className="mp-item" onClick={() => setPlaceId(p.id)}>
-                <span className="mp-item-emoji">{PLACE_EMOJI[p.kind]}</span>
+                <span className="mp-item-emoji"><Icon name={PLACE_EMOJI[p.kind]} /></span>
                 <span className="grow text-left">
                   <b className="ellipsis">{p.name || "Sin nombre"}</b>
                   <span className="faint small">
@@ -393,7 +394,7 @@ function PlaceSheet({ storyId, placeId, onClose }: { storyId: string; placeId: s
           <div className="chip-row wrap">
             {KINDS.map((kd) => (
               <button key={kd} className={`chip ${p.kind === kd ? "active" : ""}`} onClick={() => upd({ kind: kd })}>
-                {PLACE_EMOJI[kd]} {kd}
+                <Icon name={PLACE_EMOJI[kd]} /> {kd}
               </button>
             ))}
           </div>
@@ -477,7 +478,7 @@ function PathSheet({ storyId, pathId, onClose }: { storyId: string; pathId: stri
           <div className="chip-row wrap">
             {MODES.map((m) => (
               <button key={m} className={`chip ${p.mode === m ? "active" : ""}`} onClick={() => upd({ mode: m })}>
-                {TRAVEL_LABEL[m].emoji} {TRAVEL_LABEL[m].label}
+                <Icon name={TRAVEL_LABEL[m].emoji} /> {TRAVEL_LABEL[m].label}
               </button>
             ))}
           </div>

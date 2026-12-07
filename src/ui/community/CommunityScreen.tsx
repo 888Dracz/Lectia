@@ -12,6 +12,7 @@ import { FriendsView } from "./FriendsView";
 import { LeagueView } from "./LeagueView";
 import { Avatar, DivisionBadge, Loading } from "./parts";
 import { ProfileEditor } from "./ProfileEditor";
+import { Icon } from "../icons";
 
 const TABS: { id: CommunityTab; label: string }[] = [
   { id: "league", label: "Liga" },
@@ -133,17 +134,17 @@ function Welcome() {
       </div>
       <div className="welcome-features">
         <div>
-          <span>🏆</span>
+          <span><Icon name="trophy" size={18} /></span>
           <b>Ligas y divisiones</b>
           <p className="faint">Cada semana compites con hasta 30 lectores. Los primeros suben de división: de Bronce a Diamante.</p>
         </div>
         <div>
-          <span>🔥</span>
+          <span><Icon name="flame" size={18} /></span>
           <b>Rachas de amigos</b>
           <p className="faint">Lean el mismo día para mantener una racha juntos y mira las rachas de los demás.</p>
         </div>
         <div>
-          <span>❤️</span>
+          <span><Icon name="heart" size={18} /></span>
           <b>Novedades con me gusta</b>
           <p className="faint">Comparte libros, citas y logros. Sin chats ni comentarios: solo lectura y apoyo.</p>
         </div>

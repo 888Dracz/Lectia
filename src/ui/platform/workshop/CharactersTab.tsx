@@ -13,8 +13,9 @@ import { Sheet } from "../../components/Sheet";
 import { Segmented } from "../../components/controls";
 import { UserAvatar } from "../parts";
 import { chapterList, ColorRow, CsvInput, EmojiRow, EmptyState, Fold, Lbl, plural, useStoryBible } from "./BibleKit";
+import { AVATAR_ICONS, Icon } from "../../icons";
 
-const AVATARS = ["🙂", "😎", "🧙", "🧝", "🧛", "🧟", "🥷", "🦸", "🦹", "🤴", "👸", "🧑‍🚀", "👩‍🔬", "🕵️", "👨‍🌾", "🧑‍🍳", "👴", "👵", "🧒", "🐺", "🐉", "🦊", "🐱", "🤖"];
+const AVATARS = AVATAR_ICONS;
 const COLORS = ["#6c58e0", "#e05a8d", "#e0a458", "#4cae7a", "#45b5c4", "#6c8be0", "#d94b4b", "#a07ad9", "#8e8e9a", "#e8863a"];
 const ROLES = Object.keys(ROLE_LABEL) as CharRole[];
 const REL_TYPES = Object.keys(RELATION_STYLES) as RelationType[];
@@ -51,7 +52,7 @@ export function CharactersTab({ storyId }: { storyId: string }) {
 
       {!chars.length ? (
         <EmptyState
-          emoji="🧑‍🎤"
+          emoji="users"
           title="Aún no hay personajes"
           text="Crea tu primer personaje: dale un nombre, un objetivo y un defecto. Después podrás unirlos con relaciones y ver el árbol."
           action={
@@ -65,7 +66,7 @@ export function CharactersTab({ storyId }: { storyId: string }) {
           {chars.map((c) => (
             <button key={c.id} className="cx-card" onClick={() => setOpenId(c.id)}>
               <span className="cx-card-bg" style={{ background: `linear-gradient(160deg, ${c.color}, color-mix(in srgb, ${c.color} 40%, var(--surface)))` }}>
-                <span className="cx-emoji">{c.avatar}</span>
+                <span className="cx-emoji"><Icon name={c.avatar} /></span>
               </span>
               <b className="ellipsis">{c.name || "Sin nombre"}</b>
               <span className="faint small">{ROLE_LABEL[c.role]}</span>
@@ -202,7 +203,7 @@ function RelationTree({ storyId, onOpen }: { storyId: string; onOpen: (id: strin
               >
                 <circle r={c.role === "protagonista" ? 27 : 22} fill={c.color} stroke={c.role === "protagonista" ? "var(--accent)" : "var(--surface)"} strokeWidth={3} />
                 <text className="cx-node-emoji" textAnchor="middle" dy="0.35em" fontSize={c.role === "protagonista" ? 26 : 22}>
-                  {c.avatar}
+                  <Icon name={c.avatar} />
                 </text>
                 <text className="cx-node-name" textAnchor="middle" y={c.role === "protagonista" ? 43 : 38}>
                   {c.name || "?"}

@@ -30,6 +30,7 @@ import { isActiveItem } from "../../notes/readingList";
 import { Sheet } from "../components/Sheet";
 import { pickFiles } from "./importFlow";
 import { openBook } from "./useOpenBook";
+import { Icon } from "../icons";
 
 export function BookActionsSheet({ bookId, onClose }: { bookId: string | null; onClose: () => void }) {
   const book = useStore((s) => (bookId ? s.books[bookId] : undefined));
@@ -161,7 +162,7 @@ export function BookActionsSheet({ bookId, onClose }: { bookId: string | null; o
                 <div className="li-title">Estanterías</div>
                 <div className="li-sub">
                   {book.collections.length
-                    ? collections.filter((c) => book.collections.includes(c.id)).map((c) => `${c.emoji} ${c.name}`).join(", ")
+                    ? collections.filter((c) => book.collections.includes(c.id)).map((c) => c.name).join(", ")
                     : "Sin estantería"}
                 </div>
               </span>
@@ -173,7 +174,7 @@ export function BookActionsSheet({ bookId, onClose }: { bookId: string | null; o
                   onClose();
                   navigate({ name: "readingList" });
                 } else if (store.addToReadingList({ bookId: book.id, title: book.title, author: book.author })) {
-                  toast("Añadido a tu lista por leer", { icon: "🗒️", tone: "success" });
+                  toast("Añadido a tu lista por leer", { icon: "sticky-note", tone: "success" });
                 }
               }}
             >
@@ -317,7 +318,7 @@ export function BookActionsSheet({ bookId, onClose }: { bookId: string | null; o
               const on = book.collections.includes(c.id);
               return (
                 <button key={c.id} className="list-item" onClick={() => store.toggleBookCollection(book.id, c.id)}>
-                  <span className="li-icon emoji">{c.emoji}</span>
+                  <span className="li-icon emoji"><Icon name={c.emoji} /></span>
                   <span className="li-main li-title">{c.name}</span>
                   {on ? <CircleCheck size={22} color="var(--accent)" /> : <Circle size={22} color="var(--text-3)" />}
                 </button>
@@ -328,7 +329,7 @@ export function BookActionsSheet({ bookId, onClose }: { bookId: string | null; o
               onClick={async () => {
                 const name = await promptDialog("Nueva estantería", "", "Nombre", "Crear");
                 if (name?.trim()) {
-                  const id = store.createCollection(name.trim(), "📚");
+                  const id = store.createCollection(name.trim(), "library");
                   store.toggleBookCollection(book.id, id);
                 }
               }}

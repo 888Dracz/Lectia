@@ -10,6 +10,7 @@ import { Segmented } from "../../components/controls";
 import { Sheet } from "../../components/Sheet";
 import { CharacterSheet } from "../GameSheet";
 import { ItemForm, SkillForm, StatForm } from "./RuleKit";
+import { Icon } from "../../icons";
 
 type Section = "stats" | "skills" | "items";
 
@@ -136,7 +137,7 @@ export function RulesTab({ storyId }: { storyId: string }) {
         {section === "stats" &&
           d.stats.map((s) => (
             <button key={s.id} className="rules-item" onClick={() => setEditing({ kind: "stat", draft: { ...s }, isNew: false, originalId: s.id })}>
-              <span className="rules-icon">{s.icon}</span>
+              <span className="rules-icon"><Icon name={s.icon} /></span>
               <span className="grow">
                 <b>{s.name || s.id}</b>
                 <span className="rules-meta">
@@ -156,7 +157,7 @@ export function RulesTab({ storyId }: { storyId: string }) {
         {section === "skills" &&
           d.skills.map((s) => (
             <button key={s.id} className="rules-item" onClick={() => setEditing({ kind: "skill", draft: { ...s, modifiers: s.modifiers.map((m) => ({ ...m })) }, isNew: false, originalId: s.id })}>
-              <span className="rules-icon">{s.icon}</span>
+              <span className="rules-icon"><Icon name={s.icon} /></span>
               <span className="grow">
                 <b>{s.name || s.id}</b>
                 <span className="rules-meta">
@@ -171,7 +172,7 @@ export function RulesTab({ storyId }: { storyId: string }) {
         {section === "items" &&
           d.items.map((s) => (
             <button key={s.id} className="rules-item" onClick={() => setEditing({ kind: "item", draft: { ...s, modifiers: s.modifiers.map((m) => ({ ...m })), useEffects: [...s.useEffects] }, isNew: false, originalId: s.id })}>
-              <span className="rules-icon">{s.icon}</span>
+              <span className="rules-icon"><Icon name={s.icon} /></span>
               <span className="grow">
                 <b>{s.name || s.id}</b>
                 <span className="rules-meta">

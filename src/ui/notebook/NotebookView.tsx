@@ -133,7 +133,7 @@ export function NotebookView({ bookId, content, here, onBack, onGo }: Props) {
     store.discardEntry(e.kind, e.id);
     navigator.vibrate?.(8);
     toast("Enviado a Descartados", {
-      icon: "🗑️",
+      icon: "trash-2",
       action: { label: "Deshacer", run: () => useStore.getState().restoreEntry(e.kind, e.id) },
     }, 4500);
   };

@@ -29,8 +29,9 @@ import { Sheet } from "../components/Sheet";
 import { Segmented, Switch } from "../components/controls";
 import { DonateSheet } from "./StoryScreen";
 import { compact, DracmaAmount, DracmaIcon, Radar, StoryCard, UserAvatar } from "./parts";
+import { AVATAR_ICONS, Icon } from "../icons";
 
-const AVATARS = ["📚", "🦉", "🐉", "🌙", "🦊", "🐱", "🧙", "🧛", "🦄", "🐺", "🌸", "⚡", "🔥", "🎭", "🕵️", "🚀"];
+const AVATARS = AVATAR_ICONS;
 const COLORS = ["#f2b544", "#9b8cff", "#ff7aa2", "#45d0c1", "#6aa8ff", "#4fd68a", "#ff9f43", "#ff6b6b"];
 
 function useReaderAxes(): StatAxis[] {
@@ -93,8 +94,8 @@ function AccountSetup() {
       <div className="role-pick">
         {(
           [
-            ["reader", "📚", "Lector", "Lee, comenta, sigue autores y apoya tus historias favoritas."],
-            ["writer", "✍️", "Escritor", "Todo lo del lector, y además publica tus novelas y bookgames."],
+            ["reader", "library", "Lector", "Lee, comenta, sigue autores y apoya tus historias favoritas."],
+            ["writer", "pen-line", "Escritor", "Todo lo del lector, y además publica tus novelas y bookgames."],
           ] as const
         ).map(([r, e, t, d]) => (
           <button key={r} className={`role-card ${role === r ? "on" : ""}`} onClick={() => setRole(r)}>
@@ -113,7 +114,7 @@ function AccountSetup() {
           <div className="emoji-row">
             {AVATARS.map((a) => (
               <button key={a} className={avatar === a ? "on" : ""} onClick={() => setAvatar(a)}>
-                {a}
+                <Icon name={a} />
               </button>
             ))}
           </div>
@@ -183,9 +184,9 @@ function MyProfile() {
         <h1 className="me-name">{account.name}</h1>
         <div className="faint">@{account.username}</div>
         <div className="me-badges">
-          <span className={`role-badge ${account.role}`}>{writer ? "✍️ Escritor" : "📚 Lector"}</span>
+          <span className={`role-badge ${account.role}`}>{writer ? <><Icon name="pen-line" size={13} /> Escritor</> : <><Icon name="library" size={13} /> Lector</>}</span>
           <span className="class-badge">
-            {cls.emoji} {cls.name} · Poder {cls.power}
+            <Icon name={cls.emoji} /> {cls.name} · Poder {cls.power}
           </span>
         </div>
         {account.bio && <p className="me-bio">{account.bio}</p>}
@@ -213,7 +214,7 @@ function MyProfile() {
           </button>
           {!writer && (
             <button className="btn btn-sm btn-primary" onClick={becomeWriter}>
-              ✍️ Pasar a escritor
+              <Icon name="pen-line" size={15} /> Pasar a escritor
             </button>
           )}
         </div>
@@ -235,8 +236,8 @@ function MyProfile() {
             value={view}
             onChange={setView}
             options={[
-              { value: "writer", label: "✍️ Escritor" },
-              { value: "reader", label: "📚 Lector" },
+              { value: "writer", label: <><Icon name="pen-line" size={14} /> Escritor</> },
+              { value: "reader", label: <><Icon name="library" size={14} /> Lector</> },
             ]}
           />
         )}
@@ -264,7 +265,7 @@ function MyProfile() {
           Logros <Trophy size={15} />
         </div>
         <div className="card-flat achievements-soon">
-          <span>🏆</span>
+          <span><Icon name="trophy" size={18} /></span>
           <div>
             <b>Muy pronto</b>
             <div className="faint small">Aquí aparecerán tus logros de Lectia.</div>
@@ -346,7 +347,7 @@ function EditProfileSheet({ open, onClose }: { open: boolean; onClose: () => voi
           <div className="emoji-row">
             {AVATARS.map((a) => (
               <button key={a} className={avatar === a ? "on" : ""} onClick={() => setAvatar(a)}>
-                {a}
+                <Icon name={a} />
               </button>
             ))}
           </div>
@@ -398,7 +399,7 @@ function PasswordSection() {
   if (!open) {
     return (
       <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => setOpen(true)}>
-        🔒 {record ? "Cambiar contraseña" : "Crear contraseña"}
+        <Icon name="lock" size={15} /> {record ? "Cambiar contraseña" : "Crear contraseña"}
       </button>
     );
   }
@@ -413,7 +414,7 @@ function PasswordSection() {
         const problem = passwordProblem(pw, pw2);
         if (problem) return setError(problem);
         updateAccount({ password: await hashPassword(pw) });
-        toast("Contraseña guardada 🔒", { tone: "success" });
+        toast("Contraseña guardada", { tone: "success" });
         reset();
       }}
     >
@@ -455,7 +456,7 @@ function CollectionsSection({ collections, editable, mapIds }: { collections: Co
               <span className="collection-stack">
                 {stories.slice(0, 3).map((s, i) => (
                   <span key={s.id} style={{ background: `linear-gradient(160deg, ${s.cover.from}, ${s.cover.to})`, zIndex: 3 - i, transform: `translateX(${i * 14}px) rotate(${i * 4}deg)` }}>
-                    {s.cover.emoji}
+                    <Icon name={s.cover.emoji} />
                   </span>
                 ))}
               </span>
@@ -536,9 +537,9 @@ export function AuthorScreen({ id }: { id: string }) {
         <h1 className="me-name">{author.name}</h1>
         <div className="faint">@{author.username}</div>
         <div className="me-badges">
-          <span className="role-badge writer">✍️ Escritor</span>
+          <span className="role-badge writer"><Icon name="pen-line" size={13} /> Escritor</span>
           <span className="class-badge">
-            {cls.emoji} {cls.name} · Poder {cls.power}
+            <Icon name={cls.emoji} /> {cls.name} · Poder {cls.power}
           </span>
         </div>
         <p className="me-bio">{author.bio}</p>

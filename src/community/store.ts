@@ -261,13 +261,13 @@ export async function refreshLeague(): Promise<void> {
         kind: "league",
         title: `¡Subiste a ${to.name}!`,
         subtitle: `Terminaste en el puesto ${prev.rank} de ${prev.size} en la división ${from.name}.`,
-        icon: "🏆",
+        icon: "trophy",
       });
       if (c.autoShareMilestones) queuePost("league", { division: to.id });
     } else if (prev.outcome === "demoted") {
-      toast(`Bajaste a ${division(prev.division - 1).name}. ¡Esta semana puedes recuperarte!`, { icon: "🛡️" }, 6000);
+      toast(`Bajaste a ${division(prev.division - 1).name}. ¡Esta semana puedes recuperarte!`, { icon: "shield" }, 6000);
     } else {
-      toast(`Terminaste ${prev.rank}º de ${prev.size}: sigues en ${from.name}.`, { icon: "🏅" }, 5000);
+      toast(`Terminaste ${prev.rank}º de ${prev.size}: sigues en ${from.name}.`, { icon: "medal" }, 5000);
     }
   }
   useStore.getState().setCommunity({ seenLeagueWeek: league.week });

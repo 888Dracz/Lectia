@@ -74,4 +74,4 @@ export const NOTEBOOK_COVERS: Record<NotebookCover, { a: string; b: string; ink:
 
 export const NOTEBOOK_COVER_IDS = Object.keys(NOTEBOOK_COVERS) as NotebookCover[];
 
-export const NOTEBOOK_STICKERS = ["📓", "🌙", "🌿", "✨", "🦋", "🌸", "☕", "🪶", "🔖", "🗝️", "🍂", "⭐", "🐚", "🍄", "🌊", "🔥"];
+export const NOTEBOOK_STICKERS = ["notebook", "moon", "leaf", "sparkles", "flower-2", "flower", "coffee", "feather", "bookmark", "key", "leaf", "star", "shell", "leaf", "waves", "flame"];

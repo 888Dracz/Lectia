@@ -1,48 +1,45 @@
 // Opciones para armar el perfil: géneros, avatares, colores y momentos de lectura.
+import { AVATAR_ICONS } from "../ui/icons";
 import type { ProfileColor, ReadingMoment } from "./types";
 
 export const GENRES: { id: string; emoji: string }[] = [
-  { id: "Novela", emoji: "📖" },
-  { id: "Fantasía", emoji: "🐉" },
-  { id: "Ciencia ficción", emoji: "🚀" },
-  { id: "Misterio", emoji: "🔎" },
-  { id: "Thriller", emoji: "🗡️" },
-  { id: "Terror", emoji: "👻" },
-  { id: "Romance", emoji: "💌" },
-  { id: "Histórica", emoji: "🏰" },
-  { id: "Aventura", emoji: "🧭" },
-  { id: "Clásicos", emoji: "🏛️" },
-  { id: "Distopía", emoji: "🌆" },
-  { id: "Realismo mágico", emoji: "🦋" },
-  { id: "Poesía", emoji: "🪶" },
-  { id: "Teatro", emoji: "🎭" },
-  { id: "Cómic y manga", emoji: "💥" },
-  { id: "Juvenil", emoji: "🎒" },
-  { id: "Infantil", emoji: "🧸" },
-  { id: "Biografías", emoji: "👤" },
-  { id: "Ensayo", emoji: "🖋️" },
-  { id: "Filosofía", emoji: "🦉" },
-  { id: "Historia", emoji: "📜" },
-  { id: "Ciencia", emoji: "🔬" },
-  { id: "Psicología", emoji: "🧠" },
-  { id: "Desarrollo personal", emoji: "🌱" },
-  { id: "Negocios", emoji: "📈" },
-  { id: "Arte", emoji: "🎨" },
-  { id: "Viajes", emoji: "✈️" },
-  { id: "Cocina", emoji: "🍲" },
-  { id: "Espiritualidad", emoji: "🕯️" },
-  { id: "Humor", emoji: "😂" },
+  { id: "Novela", emoji: "book-open" },
+  { id: "Fantasía", emoji: "wand-sparkles" },
+  { id: "Ciencia ficción", emoji: "rocket" },
+  { id: "Misterio", emoji: "search" },
+  { id: "Thriller", emoji: "sword" },
+  { id: "Terror", emoji: "ghost" },
+  { id: "Romance", emoji: "mail" },
+  { id: "Histórica", emoji: "castle" },
+  { id: "Aventura", emoji: "compass" },
+  { id: "Clásicos", emoji: "landmark" },
+  { id: "Distopía", emoji: "building-2" },
+  { id: "Realismo mágico", emoji: "flower-2" },
+  { id: "Poesía", emoji: "feather" },
+  { id: "Teatro", emoji: "drama" },
+  { id: "Cómic y manga", emoji: "sparkle" },
+  { id: "Juvenil", emoji: "backpack" },
+  { id: "Infantil", emoji: "toy-brick" },
+  { id: "Biografías", emoji: "user" },
+  { id: "Ensayo", emoji: "pen-tool" },
+  { id: "Filosofía", emoji: "glasses" },
+  { id: "Historia", emoji: "scroll" },
+  { id: "Ciencia", emoji: "microscope" },
+  { id: "Psicología", emoji: "brain" },
+  { id: "Desarrollo personal", emoji: "sprout" },
+  { id: "Negocios", emoji: "trending-up" },
+  { id: "Arte", emoji: "palette" },
+  { id: "Viajes", emoji: "plane" },
+  { id: "Cocina", emoji: "soup" },
+  { id: "Espiritualidad", emoji: "lamp" },
+  { id: "Humor", emoji: "laugh" },
 ];
 
 export const MAX_GENRES = 8;
 
-export const genreEmoji = (g: string) => GENRES.find((x) => x.id === g)?.emoji ?? "📚";
+export const genreEmoji = (g: string) => GENRES.find((x) => x.id === g)?.emoji ?? "library";
 
-export const AVATARS = [
-  "📚", "🦉", "🦊", "🐱", "🐼", "🐸", "🦄", "🐙", "🐝", "🐢", "🐧", "🦁",
-  "🐨", "🐰", "🐉", "🦋", "🧚", "🧙", "🌙", "⭐", "🌸", "🍀", "🍄", "🔥",
-  "☕", "🎧", "🪐", "🌊", "🌵", "🍩", "🎈", "👑",
-];
+export const AVATARS = AVATAR_ICONS;
 
 export const COLORS: { id: ProfileColor; value: string; name: string }[] = [
   { id: "gold", value: "#f2b544", name: "Oro" },
@@ -58,10 +55,10 @@ export const COLORS: { id: ProfileColor; value: string; name: string }[] = [
 export const colorValue = (c: string) => COLORS.find((x) => x.id === c)?.value ?? COLORS[0].value;
 
 export const MOMENTS: { id: ReadingMoment; label: string; emoji: string }[] = [
-  { id: "manana", label: "Por la mañana", emoji: "🌅" },
-  { id: "tarde", label: "Por la tarde", emoji: "☀️" },
-  { id: "noche", label: "Por la noche", emoji: "🌙" },
-  { id: "madrugada", label: "De madrugada", emoji: "🦉" },
+  { id: "manana", label: "Por la mañana", emoji: "sunrise" },
+  { id: "tarde", label: "Por la tarde", emoji: "sun" },
+  { id: "noche", label: "Por la noche", emoji: "moon" },
+  { id: "madrugada", label: "De madrugada", emoji: "glasses" },
 ];
 
 export const momentLabel = (m: string) => MOMENTS.find((x) => x.id === m);

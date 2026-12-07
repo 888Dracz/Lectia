@@ -32,6 +32,7 @@ import { ReadingListStrip } from "../readinglist/ReadingListStrip";
 import { BookActionsSheet } from "./BookSheets";
 import { addWelcomeBook, BOOK_ACCEPT, pickFiles, runImport } from "./importFlow";
 import { formatRemaining, openBook, remainingMinutes } from "./useOpenBook";
+import { Icon } from "../icons";
 
 type Filter = "all" | "reading" | "unread" | "finished" | "fav" | string;
 
@@ -162,7 +163,7 @@ export function LibraryScreen() {
         ) : (
           <>
             <div>
-              <div className="lib-greeting">{greeting()} ✨</div>
+              <div className="lib-greeting">{greeting()}</div>
               <h1 className="screen-title">Biblioteca</h1>
             </div>
             <div className="row" style={{ gap: 6 }}>
@@ -179,7 +180,7 @@ export function LibraryScreen() {
         )}
       </header>
       <LibraryTabs active="files" />
-      <p className="faint small lib-private">🔒 Tus archivos se guardan solo en este teléfono. Lectia no los sube ni guarda información de ellos.</p>
+      <p className="faint small lib-private"><Icon name="lock" size={12} /> Tus archivos se guardan solo en este teléfono. Lectia no los sube ni guarda información de ellos.</p>
 
       {all.length > 0 && !searching && (
         <div className="lib-stats">
@@ -236,7 +237,7 @@ export function LibraryScreen() {
                 key={c.id}
                 active={filter === c.id}
                 onClick={() => setFilter(c.id)}
-                label={`${c.emoji} ${c.name}`}
+                label={c.name}
                 count={all.filter((b) => b.collections.includes(c.id)).length}
               />
             ))}
@@ -312,23 +313,23 @@ export function LibraryScreen() {
 function pickEmoji(name: string): string {
   const n = fold(name);
   const map: [RegExp, string][] = [
-    [/novela|ficcion|cuento/, "📕"],
-    [/poes|poema|verso/, "🪶"],
-    [/estudi|universidad|clase|curso|apunte/, "🎓"],
-    [/trabaj|negocio|empresa/, "💼"],
-    [/historia/, "🏛️"],
-    [/ciencia|fisica|quimica|biolog/, "🔬"],
-    [/comic|manga/, "💥"],
-    [/infantil|nino|ninos/, "🧸"],
-    [/fantas|magia/, "🪄"],
-    [/terror|miedo/, "🕯️"],
-    [/amor|romance/, "💌"],
-    [/filosof/, "🦉"],
-    [/cocina|receta/, "🍲"],
-    [/espiritu|religi|biblia/, "🕊️"],
-    [/autoayuda|crecimiento|habito/, "🌱"],
+    [/novela|ficcion|cuento/, "book"],
+    [/poes|poema|verso/, "feather"],
+    [/estudi|universidad|clase|curso|apunte/, "graduation-cap"],
+    [/trabaj|negocio|empresa/, "briefcase"],
+    [/historia/, "landmark"],
+    [/ciencia|fisica|quimica|biolog/, "microscope"],
+    [/comic|manga/, "sparkle"],
+    [/infantil|nino|ninos/, "toy-brick"],
+    [/fantas|magia/, "wand-sparkles"],
+    [/terror|miedo/, "lamp"],
+    [/amor|romance/, "mail"],
+    [/filosof/, "glasses"],
+    [/cocina|receta/, "soup"],
+    [/espiritu|religi|biblia/, "feather"],
+    [/autoayuda|crecimiento|habito/, "sprout"],
   ];
-  return map.find(([re]) => re.test(n))?.[1] ?? "📚";
+  return map.find(([re]) => re.test(n))?.[1] ?? "library";
 }
 
 function FilterChip({ active, onClick, label, count }: { active: boolean; onClick: () => void; label: ReactNode; count: number }) {

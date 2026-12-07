@@ -16,6 +16,7 @@ import { Sheet } from "../components/Sheet";
 import { Switch } from "../components/controls";
 import { compact, StoryCover } from "./parts";
 import { ChapterFicha, ChapterRefs } from "./workshop/ChapterTools";
+import { Icon, STORY_ICONS } from "../icons";
 
 export const PALETTES: [string, string][] = [
   ["#ff7aa2", "#6c58e0"],
@@ -27,7 +28,7 @@ export const PALETTES: [string, string][] = [
   ["#0b1d3a", "#45d0c1"],
   ["#8e5b2f", "#f2b544"],
 ];
-const EMOJIS = ["📖", "💘", "🐉", "🕵️", "🚀", "🕯️", "🧭", "🎭", "😂", "✨", "🏛️", "🌙", "🔥", "🗡️", "🌊", "🦋"];
+const EMOJIS = STORY_ICONS;
 
 export function WriteScreen() {
   const account = usePlatform((s) => s.account);
@@ -41,7 +42,7 @@ export function WriteScreen() {
           <h1 className="screen-title">Tus historias</h1>
         </header>
         <div className="writer-cta">
-          <div className="writer-cta-art">✍️</div>
+          <div className="writer-cta-art"><Icon name="pen-line" size={48} /></div>
           <h2>Comparte tus historias con Lectia</h2>
           <p>Publica tu novela por capítulos, crea bookgames donde el lector decide, recibe comentarios y gana Dracmas con capítulos de pago y donaciones.</p>
           {account ? (
@@ -74,7 +75,7 @@ export function WriteScreen() {
 
       <div className="write-kinds">
         <button className="write-kind" onClick={() => setCreating("book")}>
-          <span className="write-kind-icon">📖</span>
+          <span className="write-kind-icon"><Icon name="book-open" size={26} /></span>
           <b>Nueva novela</b>
           <span className="faint small">Por capítulos, como un libro</span>
         </button>
@@ -182,7 +183,7 @@ export function StoryForm({
   const [synopsis, setSynopsis] = useState(initial?.synopsis ?? "");
   const [genres, setGenres] = useState<string[]>(initial?.genres ?? []);
   const [tags, setTags] = useState(initial?.tags.join(", ") ?? "");
-  const [cover, setCover] = useState<CoverArt>(initial?.cover ?? { from: PALETTES[0][0], to: PALETTES[0][1], emoji: "📖", style: "serif" });
+  const [cover, setCover] = useState<CoverArt>(initial?.cover ?? { from: PALETTES[0][0], to: PALETTES[0][1], emoji: "book-open", style: "serif" });
   const [mature, setMature] = useState(initial?.mature ?? false);
   const account = usePlatform((s) => s.account);
 
@@ -208,7 +209,7 @@ export function StoryForm({
             <div className="emoji-row">
               {EMOJIS.map((e) => (
                 <button key={e} className={cover.emoji === e ? "on" : ""} onClick={() => setCover({ ...cover, emoji: e })}>
-                  {e}
+                  <Icon name={e} />
                 </button>
               ))}
             </div>
@@ -228,7 +229,7 @@ export function StoryForm({
             <div className="template-picker">
               {TEMPLATE_INFO.map((t) => (
                 <button key={t.id} className={`template-card ${template === t.id ? "on" : ""}`} onClick={() => setTemplate(t.id)} aria-pressed={template === t.id}>
-                  <span className="template-emoji">{t.emoji}</span>
+                  <span className="template-emoji"><Icon name={t.emoji} /></span>
                   <span className="grow">
                     <b>{t.name}</b>
                     <span className="faint small">{t.description}</span>
@@ -250,7 +251,7 @@ export function StoryForm({
               className={`chip ${genres.includes(g.id) ? "active" : ""}`}
               onClick={() => setGenres(genres.includes(g.id) ? genres.filter((x) => x !== g.id) : genres.length < 3 ? [...genres, g.id] : genres)}
             >
-              {g.emoji} {g.label}
+              <Icon name={g.emoji} /> {g.label}
             </button>
           ))}
         </div>
@@ -364,7 +365,7 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
           onClick={() => {
             const wasPublished = !!existing && !existing.draft;
             saveChapter(id, { id: realId.current, title, body, price, publishedAt: existing?.publishedAt, draft: false });
-            toast(wasPublished ? "Cambios guardados" : story.draft ? "Capítulo listo: se verá cuando publiques la historia" : "Capítulo publicado ✨", { tone: "success" });
+            toast(wasPublished ? "Cambios guardados" : story.draft ? "Capítulo listo: se verá cuando publiques la historia" : "Capítulo publicado", { tone: "success" });
             goBack({ name: "writeStory", id });
           }}
         >
@@ -383,7 +384,7 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
         <div className="chip-row">
           {[0, 5, 10, 15, 25].map((v) => (
             <button key={v} className={`chip ${price === v ? "active" : ""}`} onClick={() => edit(setPrice)(v)}>
-              {v ? `${v} 🪙` : "Gratis"}
+              {v ? `${v}` : "Gratis"}
             </button>
           ))}
         </div>

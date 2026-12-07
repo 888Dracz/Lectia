@@ -12,6 +12,7 @@ import { usePlatform } from "../../../platform/store";
 import { Segmented, Switch } from "../../components/controls";
 import { Sheet } from "../../components/Sheet";
 import { GameView } from "../GameView";
+import { Icon } from "../../icons";
 
 // Sobrevive a "Editar esta sección" y volver (solo mientras la pestaña está abierta).
 const sessions = new Map<string, PlayState>();
@@ -92,7 +93,7 @@ export function PlaytestScreen({ id, chapterId }: { id: string; chapterId: strin
         }
         banner={
           <div className="gv-test-banner">
-            <span>🧪 Modo prueba · no se guarda</span>
+            <span><Icon name="flask-conical" size={15} /> Modo prueba · no se guarda</span>
             {node && (
               <button className="btn btn-sm btn-outline" onClick={editHere}>
                 <Pencil size={14} /> Editar esta sección
@@ -131,7 +132,7 @@ function AuthorPanel({ open, onClose, design: d, play, chapterId, onChange }: { 
             const eff = Math.round(statValue(d, play, s.id) * 100) / 100;
             return (
               <div key={s.id} className="ap-row">
-                <span className="gv-stat-icon">{s.icon}</span>
+                <span className="gv-stat-icon"><Icon name={s.icon} /></span>
                 <span className="grow">
                   <b>{s.name || s.id}</b>
                   <span className="faint small">{derived ? "Calculada" : s.visible ? "Visible" : "Oculta"} · valor {eff}</span>
@@ -160,7 +161,7 @@ function AuthorPanel({ open, onClose, design: d, play, chapterId, onChange }: { 
         {tab === "skills" &&
           d.skills.map((s) => (
             <div key={s.id} className="ap-row">
-              <span className="gv-stat-icon">{s.icon}</span>
+              <span className="gv-stat-icon"><Icon name={s.icon} /></span>
               <span className="grow">
                 <b>{s.name || s.id}</b>
                 <span className="faint small">{s.visible ? "Visible" : "Oculta"}</span>
@@ -175,7 +176,7 @@ function AuthorPanel({ open, onClose, design: d, play, chapterId, onChange }: { 
         {tab === "items" &&
           d.items.map((i) => (
             <div key={i.id} className="ap-row">
-              <span className="gv-stat-icon">{i.icon}</span>
+              <span className="gv-stat-icon"><Icon name={i.icon} /></span>
               <span className="grow">
                 <b>{i.name || i.id}</b>
                 <span className="faint small">{i.visible ? "Visible" : "Oculto"}</span>
@@ -201,7 +202,7 @@ function AuthorPanel({ open, onClose, design: d, play, chapterId, onChange }: { 
                 onClose();
               }}
             >
-              <span className="gv-stat-icon">{n.id === chapter.start ? "▶" : n.type === "final" ? "🏁" : n.type === "salida" ? "➜" : "•"}</span>
+              <span className="gv-stat-icon">{n.id === chapter.start ? "▶" : n.type === "final" ? "flag" : n.type === "salida" ? "➜" : "•"}</span>
               <span className="grow">
                 <b>{nodeLabel(n)}</b>
               </span>

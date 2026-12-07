@@ -67,7 +67,7 @@ export function discardHighlight(h: Highlight) {
   const store = useStore.getState();
   store.discardEntry("highlight", h.id);
   toast(`${capitalize(markStyleInfo(h.style).noun)} descartado`, {
-    icon: "🗑️",
+    icon: "trash-2",
     action: { label: "Deshacer", run: () => useStore.getState().restoreEntry("highlight", h.id) },
   }, 5000);
 }

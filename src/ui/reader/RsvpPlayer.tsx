@@ -196,7 +196,7 @@ export function RsvpPlayer({ blocks, title, wpm, chunk, onSettings, onExit }: Pr
         <div className="rsvp-guide top" />
         <div className="rsvp-word" aria-live="off">
           {done ? (
-            <span className="rsvp-done">¡Terminaste! ✨</span>
+            <span className="rsvp-done">¡Terminaste!</span>
           ) : item ? (
             item.words === 1 ? (
               <OrpWord word={item.text} />

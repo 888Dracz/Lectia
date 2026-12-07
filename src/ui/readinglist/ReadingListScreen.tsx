@@ -70,7 +70,7 @@ export function ReadingListScreen() {
   const discard = (item: ReadingListItem) => {
     useStore.getState().updateReadingItem(item.id, { discardedAt: Date.now() });
     toast(`“${item.title}” descartado`, {
-      icon: "🗑️",
+      icon: "trash-2",
       action: { label: "Deshacer", run: () => useStore.getState().updateReadingItem(item.id, { discardedAt: undefined }) },
     }, 4500);
   };
@@ -441,14 +441,14 @@ export function AddSheet({ open, onClose }: { open: boolean; onClose: () => void
       const b = books[id];
       if (b && store.addToReadingList({ bookId: id, title: b.title, author: b.author })) n++;
     }
-    if (n) toast(n === 1 ? "Añadido a tu lista" : `${n} libros añadidos a tu lista`, { icon: "🗒️", tone: "success" });
+    if (n) toast(n === 1 ? "Añadido a tu lista" : `${n} libros añadidos a tu lista`, { icon: "sticky-note", tone: "success" });
     close();
   };
 
   const addWish = () => {
     if (!title.trim()) return;
     useStore.getState().addToReadingList({ title, author, note });
-    toast(`“${title.trim()}” está en tu lista`, { icon: "🗒️", tone: "success" });
+    toast(`“${title.trim()}” está en tu lista`, { icon: "sticky-note", tone: "success" });
     close();
   };
 

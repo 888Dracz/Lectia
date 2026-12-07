@@ -218,7 +218,7 @@ export function createAccount(input: {
     balance: s.balance + 50,
     txs: [{ id: uid("t-"), kind: "gift", amount: 50, at: Date.now(), label: "Regalo de bienvenida" }, ...s.txs],
   }));
-  toast("¡Bienvenido a Lectia! Te regalamos 50 Dracmas 🪙", { tone: "success" });
+  toast("¡Bienvenido a Lectia! Te regalamos 50 Dracmas", { tone: "success" });
 }
 
 export function updateAccount(patch: Partial<Account>) {
@@ -230,7 +230,7 @@ export function becomeWriter() {
   const a = get().account;
   if (!a || a.role === "writer") return;
   set({ account: { ...a, role: "writer", becameWriterAt: Date.now() } });
-  toast("¡Ahora eres escritor! Ya puedes publicar en «Tus historias» ✍️", { tone: "success" });
+  toast("¡Ahora eres escritor! Ya puedes publicar en «Tus historias»", { tone: "success" });
 }
 
 // --- Dracmas -------------------------------------------------------------------
@@ -245,7 +245,7 @@ function addTx(tx: Omit<Transaction, "id" | "at">) {
  */
 export function recharge(dracmas: number, priceLabel: string) {
   addTx({ kind: "recharge", amount: dracmas, label: `Recarga (${priceLabel})` });
-  toast(`+${dracmas} Dracmas 🪙`, { tone: "success" });
+  toast(`+${dracmas} Dracmas`, { tone: "success" });
 }
 
 function spend(amount: number, tx: Omit<Transaction, "id" | "at" | "amount">): boolean {
@@ -269,21 +269,21 @@ export function unlockChapter(story: Story, chapter: Chapter): boolean {
     const prev = s.unlocked[story.id];
     return { unlocked: { ...s.unlocked, [story.id]: prev === "all" ? "all" : [...(prev ?? []), chapter.id] } };
   });
-  toast("Capítulo desbloqueado 🔓", { tone: "success" });
+  toast("Capítulo desbloqueado", { tone: "success" });
   return true;
 }
 
 export function unlockStory(story: Story): boolean {
   if (!spend(story.fullPrice, { kind: "book", label: `${story.title} (completo)`, storyId: story.id, authorId: story.authorId })) return false;
   set((s) => ({ unlocked: { ...s.unlocked, [story.id]: "all" } }));
-  toast("Libro completo desbloqueado 📚", { tone: "success" });
+  toast("Libro completo desbloqueado", { tone: "success" });
   return true;
 }
 
 export function donate(authorId: string, amount: number, authorName: string): boolean {
   if (amount <= 0) return false;
   if (!spend(amount, { kind: "donation", label: `Donación a ${authorName}`, authorId })) return false;
-  toast(`Donaste ${amount} Dracmas a ${authorName} 💛`, { tone: "success" });
+  toast(`Donaste ${amount} Dracmas a ${authorName}`, { tone: "success" });
   return true;
 }
 
@@ -599,7 +599,7 @@ export function publishGameChapter(storyId: string, chapterId: string): boolean 
     draft: false,
     game: { ...designOf(s), chapters: designOf(s).chapters.map((c) => (c.id === chapterId ? { ...c, published: true, publishedAt: Date.now() } : c)) },
   }));
-  toast("¡Capítulo publicado! 🎉", { tone: "success" });
+  toast("¡Capítulo publicado!", { tone: "success" });
   return true;
 }
 

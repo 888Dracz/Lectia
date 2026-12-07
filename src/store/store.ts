@@ -159,7 +159,7 @@ export const useStore = create<Store>((set, get) => {
     const streak = streakOf(p).current;
     if (earnsFreeze(streak, p.freezes) && p.freezeAwardDay !== key) {
       set({ progress: { ...p, freezes: p.freezes + 1, freezeAwardDay: key } });
-      useUi.getState().toast({ text: `¡${streak} días de racha! Ganaste un protector de racha`, icon: "🧊", tone: "success" }, 4500);
+      useUi.getState().toast({ text: `¡${streak} días de racha! Ganaste un protector de racha`, icon: "snowflake", tone: "success" }, 4500);
     }
     emitStoreEvent({ type: "streak-day", streak });
   };
@@ -187,7 +187,7 @@ export const useStore = create<Store>((set, get) => {
       const wish = findWishFor(get().readingList, meta.title);
       if (wish) {
         get().updateReadingItem(wish.id, { bookId: meta.id });
-        useUi.getState().toast({ text: `“${meta.title}” estaba en tu lista por leer`, icon: "🗒️" }, 3500);
+        useUi.getState().toast({ text: `“${meta.title}” estaba en tu lista por leer`, icon: "sticky-note" }, 3500);
       }
       get().checkAchievements();
     },
@@ -250,10 +250,10 @@ export const useStore = create<Store>((set, get) => {
         const listed = get().readingList.find((i) => i.bookId === id && isActiveItem(i));
         if (listed) {
           get().updateReadingItem(listed.id, { doneAt: Date.now() });
-          useUi.getState().toast({ text: "Tachado de tu lista por leer", icon: "✅", tone: "success" }, 3500);
+          useUi.getState().toast({ text: "Tachado de tu lista por leer", icon: "circle-check", tone: "success" }, 3500);
         }
         get().addXp(100, "¡Libro terminado!");
-        useUi.getState().celebrate({ kind: "achievement", title: "¡Libro terminado!", subtitle: b.title, icon: "🏁" });
+        useUi.getState().celebrate({ kind: "achievement", title: "¡Libro terminado!", subtitle: b.title, icon: "flag" });
         emitStoreEvent({ type: "book-finished", bookId: id });
         get().checkAchievements();
       } else if (!finished && wasFinished) {
@@ -269,7 +269,7 @@ export const useStore = create<Store>((set, get) => {
 
     createCollection: (name, emoji) => {
       const id = uid("col");
-      set({ collections: [...get().collections, { id, name: name.trim() || "Estantería", emoji: emoji || "📚", createdAt: Date.now() }] });
+      set({ collections: [...get().collections, { id, name: name.trim() || "Estantería", emoji: emoji || "library", createdAt: Date.now() }] });
       get().checkAchievements();
       return id;
     },
@@ -435,7 +435,7 @@ export const useStore = create<Store>((set, get) => {
       useUi
         .getState()
         .toast(
-          { text: `${r.used.length === 1 ? "Un protector salvó" : `${r.used.length} protectores salvaron`} tu racha de ${streak} ${streak === 1 ? "día" : "días"}`, icon: "🧊", tone: "success" },
+          { text: `${r.used.length === 1 ? "Un protector salvó" : `${r.used.length} protectores salvaron`} tu racha de ${streak} ${streak === 1 ? "día" : "días"}`, icon: "snowflake", tone: "success" },
           5000
         );
       emitStoreEvent({ type: "freeze-used", days: r.used.length, streak });
@@ -520,7 +520,7 @@ export const useStore = create<Store>((set, get) => {
       set({ progress: { ...p, xp: p.xp + amount } });
       updateDay((d) => ({ ...d, xp: d.xp + amount }));
       const info = levelFromXp(p.xp + amount);
-      if (reason) useUi.getState().toast({ text: `${reason} +${amount} ✨`, tone: "xp" });
+      if (reason) useUi.getState().toast({ text: `${reason} +${amount}`, tone: "xp" });
       if (info.level > before) {
         useUi.getState().celebrate({
           kind: "level",

@@ -6,6 +6,7 @@ import { useStore } from "../../store/store";
 import { Bar, Ring } from "../components/controls";
 import { Sheet } from "../components/Sheet";
 import { QuestList } from "../games/TrainScreen";
+import { Icon } from "../icons";
 
 const WEEKDAYS = ["D", "L", "M", "M", "J", "V", "S"];
 
@@ -63,7 +64,7 @@ export function ProgressScreen() {
 
       <div className="level-hero">
         <div className="level-hero-glow" />
-        <div className="level-hero-badge">{lvl.rank.emoji}</div>
+        <div className="level-hero-badge"><Icon name={lvl.rank.emoji} /></div>
         <div className="level-hero-text">
           <div className="level-hero-kicker">Nivel {lvl.level}</div>
           <div className="level-hero-rank display">{lvl.rank.name}</div>
@@ -82,7 +83,7 @@ export function ProgressScreen() {
               <span>de {goal} min</span>
             </div>
           </Ring>
-          <div className="today-caption">{todayMin >= goal ? "¡Meta cumplida! 🎉" : "Meta de hoy"}</div>
+          <div className="today-caption">{todayMin >= goal ? "¡Meta cumplida!" : "Meta de hoy"}</div>
         </div>
         <div className="card streak-card">
           <Flame size={34} className={streak.todayDone ? "flame on big" : "flame big"} />
@@ -92,7 +93,7 @@ export function ProgressScreen() {
           <div className="streak-freezes" title="Protectores de racha: salvan tu racha si un día no lees. Ganas uno cada 7 días de racha.">
             {Array.from({ length: MAX_FREEZES }, (_, i) => (
               <span key={i} className={i < progress.freezes ? "on" : ""}>
-                🧊
+                <Icon name="snowflake" size={16} />
               </span>
             ))}
             <span className="faint">protectores</span>
@@ -155,12 +156,12 @@ export function ProgressScreen() {
       <section className="section">
         <div className="section-title">En números</div>
         <div className="totals">
-          <Total value={formatHours(totalMs)} label="leídas en total" emoji="⏳" />
-          <Total value={formatNumber(progress.booksFinished)} label="libros terminados" emoji="🏁" />
-          <Total value={formatNumber(readingBooks)} label="leyendo ahora" emoji="📖" />
-          <Total value={formatNumber(progress.totalPages)} label="páginas pasadas" emoji="📄" />
-          <Total value={formatNumber(progress.totalRsvpWords)} label="palabras en modo rápido" emoji="⚡" />
-          <Total value={progress.bestRsvpWpm ? `${progress.bestRsvpWpm}` : "—"} label="ppm máximas (rápida)" emoji="🚀" />
+          <Total value={formatHours(totalMs)} label="leídas en total" emoji="hourglass" />
+          <Total value={formatNumber(progress.booksFinished)} label="libros terminados" emoji="flag" />
+          <Total value={formatNumber(readingBooks)} label="leyendo ahora" emoji="book-open" />
+          <Total value={formatNumber(progress.totalPages)} label="páginas pasadas" emoji="file-text" />
+          <Total value={formatNumber(progress.totalRsvpWords)} label="palabras en modo rápido" emoji="zap" />
+          <Total value={progress.bestRsvpWpm ? `${progress.bestRsvpWpm}` : "—"} label="ppm máximas (rápida)" emoji="rocket" />
         </div>
       </section>
 
@@ -188,7 +189,7 @@ export function ProgressScreen() {
             const at = progress.achievements[a.id];
             return (
               <button key={a.id} className={`ach ${at ? "on" : ""}`} onClick={() => setAchOpen(a.id)}>
-                <span className="ach-icon">{at ? a.icon : "🔒"}</span>
+                <span className="ach-icon"><Icon name={at ? a.icon : "lock"} /></span>
                 <span className="ach-title">{a.title}</span>
               </button>
             );
@@ -199,11 +200,11 @@ export function ProgressScreen() {
       <Sheet open={!!selected} onClose={() => setAchOpen(null)}>
         {selected && (
           <div className="ach-detail">
-            <div className={`ach-big ${progress.achievements[selected.id] ? "on" : ""}`}>{progress.achievements[selected.id] ? selected.icon : "🔒"}</div>
+            <div className={`ach-big ${progress.achievements[selected.id] ? "on" : ""}`}><Icon name={progress.achievements[selected.id] ? selected.icon : "lock"} /></div>
             <h3 className="display">{selected.title}</h3>
             <p className="muted">{selected.description}</p>
             <p className="faint">
-              {progress.achievements[selected.id] ? `Desbloqueado el ${formatDate(progress.achievements[selected.id])}` : `Recompensa: ${selected.xp} ✨`}
+              {progress.achievements[selected.id] ? `Desbloqueado el ${formatDate(progress.achievements[selected.id])}` : `Recompensa: ${selected.xp}`}
             </p>
           </div>
         )}
@@ -215,7 +216,7 @@ export function ProgressScreen() {
 function Total({ value, label, emoji }: { value: string; label: string; emoji: string }) {
   return (
     <div className="total">
-      <span className="total-emoji">{emoji}</span>
+      <span className="total-emoji"><Icon name={emoji} /></span>
       <b>{value}</b>
       <span>{label}</span>
     </div>

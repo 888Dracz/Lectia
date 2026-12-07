@@ -7,9 +7,10 @@ import { updateBible } from "../../../platform/store";
 import { confirmDialog } from "../../components/Dialog";
 import { Sheet } from "../../components/Sheet";
 import { CsvInput, EmojiRow, EmptyState, Lbl, MultiPick, useStoryBible } from "./BibleKit";
+import { Icon } from "../../icons";
 
 const catOf = (id: WorldCategory) => WORLD_CATEGORIES.find((c) => c.id === id)!;
-const EMOJIS = ["🏴", "✨", "🕯️", "🎭", "📜", "🐉", "🗝️", "🗣️", "⚖️", "📚", "⚔️", "🔮", "👑", "🌋", "🏛️", "🍷", "🧪", "🌌"];
+const EMOJIS = Array.from(new Set(["flag", "sparkles", "lamp", "drama", "scroll", "wand-sparkles", "key", "megaphone", "scale", "library", "swords", "gem", "crown", "mountain", "landmark", "wine", "flask-conical", "moon-star"]));
 
 export function WorldTab({ storyId }: { storyId: string }) {
   const { bible } = useStoryBible(storyId);
@@ -45,20 +46,20 @@ export function WorldTab({ storyId }: { storyId: string }) {
         </button>
         {WORLD_CATEGORIES.map((c) => (
           <button key={c.id} className={`chip ${cat === c.id ? "active" : ""}`} onClick={() => setCat(c.id)}>
-            {c.emoji} {c.label} <span className="count">{entries.filter((e) => e.category === c.id).length}</span>
+            <Icon name={c.emoji} /> {c.label} <span className="count">{entries.filter((e) => e.category === c.id).length}</span>
           </button>
         ))}
       </div>
 
       {!entries.length ? (
-        <EmptyState emoji="🌍" title="Tu mundo está por construir" text="Crea tu primera entrada: una facción, un sistema de magia, un idioma… Cada categoría te dará preguntas que te ayudan a desarrollarla." action={<button className="btn btn-primary" onClick={add}><Plus size={16} /> Crear primera entrada</button>} />
+        <EmptyState emoji="globe" title="Tu mundo está por construir" text="Crea tu primera entrada: una facción, un sistema de magia, un idioma… Cada categoría te dará preguntas que te ayudan a desarrollarla." action={<button className="btn btn-primary" onClick={add}><Plus size={16} /> Crear primera entrada</button>} />
       ) : !shown.length ? (
         <p className="faint" style={{ textAlign: "center", padding: 24 }}>Nada coincide con ese filtro.</p>
       ) : (
         <div className="wd-list">
           {shown.map((e) => (
             <button key={e.id} className="wd-card" onClick={() => setOpenId(e.id)}>
-              <span className="wd-emoji">{e.emoji}</span>
+              <span className="wd-emoji"><Icon name={e.emoji} /></span>
               <span className="grow text-left">
                 <b className="ellipsis">{e.title || "Sin título"}</b>
                 <span className="faint small">{catOf(e.category).label}</span>
@@ -66,7 +67,7 @@ export function WorldTab({ storyId }: { storyId: string }) {
                 {(e.tags.length > 0 || e.links.length > 0) && (
                   <span className="ws-chips">
                     {e.tags.map((t) => <span key={t} className="ws-chip">#{t}</span>)}
-                    {e.links.map((l) => label(l) && <span key={l} className="ws-chip">🔗 {label(l)}</span>)}
+                    {e.links.map((l) => label(l) && <span key={l} className="ws-chip"><Icon name="link" size={11} /> {label(l)}</span>)}
                   </span>
                 )}
               </span>
@@ -89,7 +90,7 @@ function EntrySheet({ storyId, entryId, onClose }: { storyId: string; entryId: s
   const linkables = e
     ? [
         ...bible.characters.map((c) => ({ id: c.id, label: c.name || "Sin nombre", emoji: c.avatar })),
-        ...bible.places.map((c) => ({ id: c.id, label: c.name || "Sin nombre", emoji: "📍" })),
+        ...bible.places.map((c) => ({ id: c.id, label: c.name || "Sin nombre", emoji: "map-pin" })),
         ...bible.world.filter((w) => w.id !== e.id).map((w) => ({ id: w.id, label: w.title || "Sin título", emoji: w.emoji })),
       ]
     : [];
@@ -101,7 +102,7 @@ function EntrySheet({ storyId, entryId, onClose }: { storyId: string; entryId: s
           <div className="chip-row wrap">
             {WORLD_CATEGORIES.map((c) => (
               <button key={c.id} className={`chip ${e.category === c.id ? "active" : ""}`} onClick={() => upd({ category: c.id })}>
-                {c.emoji} {c.label}
+                <Icon name={c.emoji} /> {c.label}
               </button>
             ))}
           </div>
@@ -115,7 +116,7 @@ function EntrySheet({ storyId, entryId, onClose }: { storyId: string; entryId: s
           <textarea className="input" rows={6} value={e.body} placeholder="Escribe lo que tus lectores (y tú) necesitan saber…" onChange={(ev) => upd({ body: ev.target.value })} />
           {!e.body.trim() && (
             <div className="wd-prompts">
-              <b className="small">💡 Preguntas para empezar</b>
+              <b className="small"> Preguntas para empezar</b>
               <ul>
                 {cat.prompts.map((p) => <li key={p}>{p}</li>)}
               </ul>

@@ -9,11 +9,12 @@ import {
 import { conditionText, statMax } from "../../platform/gameUi";
 import { Sheet } from "../components/Sheet";
 import { CharacterSheet, EffectCards, hasSheetContent } from "./GameSheet";
+import { Icon } from "../icons";
 
 const ENDING = {
-  bueno: { label: "Final feliz", icon: "🌅", cls: "good" },
-  malo: { label: "Mal final", icon: "💀", cls: "bad" },
-  neutral: { label: "Un final", icon: "🌙", cls: "neutral" },
+  bueno: { label: "Final feliz", icon: "sunrise", cls: "good" },
+  malo: { label: "Mal final", icon: "skull", cls: "bad" },
+  neutral: { label: "Un final", icon: "moon", cls: "neutral" },
 } as const;
 
 const OPS: Record<string, string> = { "<": "<", "<=": "≤", ">": ">", ">=": "≥", "==": "=", "!=": "≠" };
@@ -112,7 +113,7 @@ export function GameView(p: GameViewProps) {
               const max = statMax(d, play, s.id);
               return (
                 <div key={s.id} className="gv-alloc-row">
-                  <span className="gv-stat-icon">{s.icon}</span>
+                  <span className="gv-stat-icon"><Icon name={s.icon} /></span>
                   <span className="grow">
                     <b>{s.name}</b>
                     {s.description && <span className="faint small">{s.description}</span>}
@@ -136,7 +137,7 @@ export function GameView(p: GameViewProps) {
               <div className="gv-result-row">
                 {results.map((s) => (
                   <span key={s.id} className="gv-pill">
-                    {s.icon} {s.name} <b>{Math.round(statValue(d, play, s.id) * 100) / 100}</b>
+                    <Icon name={s.icon} /> {s.name} <b>{Math.round(statValue(d, play, s.id) * 100) / 100}</b>
                   </span>
                 ))}
               </div>
@@ -182,7 +183,7 @@ export function GameView(p: GameViewProps) {
             const m = statMax(d, shown, s.id);
             return (
               <span key={s.id} className="gv-hud-item">
-                <span>{s.icon}</span>
+                <span><Icon name={s.icon} /></span>
                 <b>{v}</b>
                 {m !== null && <small>/{Math.round(m * 100) / 100}</small>}
                 {m !== null && m > 0 && (
@@ -214,7 +215,7 @@ export function GameView(p: GameViewProps) {
 
         {node.type === "final" ? (
           <div className={`gv-ending ${end.cls}`}>
-            <span className="gv-ending-icon">{end.icon}</span>
+            <span className="gv-ending-icon"><Icon name={end.icon} /></span>
             <b>{end.label}</b>
             <span className="gv-ending-sub">
               <Trophy size={14} /> Has descubierto {p.endings.found} de {p.endings.total} finales
@@ -232,7 +233,7 @@ export function GameView(p: GameViewProps) {
           <div className="gv-ending neutral">
             {next ? (
               <>
-                <span className="gv-ending-icon">📖</span>
+                <span className="gv-ending-icon"><Icon name="book-open" size={28} /></span>
                 <b>Fin del capítulo</b>
                 <button className="btn btn-primary" onClick={p.onContinue}>
                   Continuar{nextTitle ? ` · ${nextTitle}` : " al capítulo siguiente"}
@@ -240,7 +241,7 @@ export function GameView(p: GameViewProps) {
               </>
             ) : (
               <>
-                <span className="gv-ending-icon">⏳</span>
+                <span className="gv-ending-icon"><Icon name="hourglass" size={28} /></span>
                 <b>Continuará…</b>
                 <span className="gv-ending-sub">El siguiente capítulo aún no está publicado.</span>
               </>

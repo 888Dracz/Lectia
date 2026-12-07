@@ -6,6 +6,7 @@ import { deleteChapter, deleteStory, moveChapter, setChapterPublished, setStoryP
 import { toast } from "../../../store/ui";
 import { confirmDialog } from "../../components/Dialog";
 import { confirmWithPassword } from "../PasswordGuard";
+import { Icon } from "../../icons";
 
 export function NovelChaptersTab({ storyId: id }: { storyId: string }) {
   const story = usePlatform((s) => s.myStories.find((x) => x.id === id));
@@ -25,7 +26,7 @@ export function NovelChaptersTab({ storyId: id }: { storyId: string }) {
             title={published ? undefined : "Publica al menos un capítulo"}
             onClick={() => {
               setStoryPublished(id, true);
-              toast("¡Tu historia ya está publicada en Lectia! 🎉", { tone: "success" });
+              toast("¡Tu historia ya está publicada en Lectia!", { tone: "success" });
             }}
           >
             Publicar historia
@@ -77,7 +78,7 @@ export function NovelChaptersTab({ storyId: id }: { storyId: string }) {
                   <span className="ws-chips">
                     <span className={`ws-chip ${c.draft ? "" : "pub"}`}>{c.draft ? "Sin publicar" : "Publicado"}</span>
                     <span className={`ws-chip status-${m.status}`}>{CHAPTER_STATUS_LABEL[m.status]}</span>
-                    {pov && <span className="ws-chip">{pov.avatar} {pov.name}</span>}
+                    {pov && <span className="ws-chip"><Icon name={pov.avatar} /> {pov.name}</span>}
                   </span>
                 </button>
                 {c.draft ? (
