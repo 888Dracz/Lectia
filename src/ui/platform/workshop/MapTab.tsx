@@ -95,7 +95,6 @@ export function MapTab({ storyId }: { storyId: string }) {
     const p: Place = { id: uid("pl-"), name: "", aliases: [], kind: "ciudad", x: Math.round(x), y: Math.round(y), region: "", description: "", climate: "", notes: "" };
     updateBible(storyId, (b) => ({ ...b, places: [...b.places, p] }));
     setPlaceId(p.id);
-    setMode("mover");
   };
 
   const connect = (a: string, b: string) => {

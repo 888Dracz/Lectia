@@ -1,10 +1,11 @@
 // Tus historias: crear novelas, editar sus datos, escribir y publicar
 // capítulos (gratis o de pago) y el diseño de bookgames. La pantalla de una
 // historia (el Taller) vive en workshop/WorkshopScreen.tsx.
-import { ArrowLeft, Eye, Gamepad2, Heart, Pencil, Plus, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, BookUser, ClipboardList, Eye, Gamepad2, Heart, Pencil, Plus, Trash2 } from "lucide-react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { goBack, navigate } from "../../lib/router";
 import { uid } from "../../lib/util";
+import { emptyBible, emptyChapterMeta, findMentions } from "../../platform/bible";
 import { designOf, TEMPLATE_INFO, type TemplateId } from "../../platform/gamebook";
 import { GENRES } from "../../platform/seed";
 import { becomeWriter, createStory, deleteChapter, saveChapter, usePlatform } from "../../platform/store";
@@ -14,6 +15,7 @@ import { confirmDialog } from "../components/Dialog";
 import { Sheet } from "../components/Sheet";
 import { Switch } from "../components/controls";
 import { compact, StoryCover } from "./parts";
+import { ChapterFicha, ChapterRefs } from "./workshop/ChapterTools";
 
 export const PALETTES: [string, string][] = [
   ["#ff7aa2", "#6c58e0"],
@@ -298,6 +300,11 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
   const [body, setBody] = useState(existing?.body ?? "");
   const [price, setPrice] = useState(existing?.price ?? 0);
   const dirty = useRef(false);
+  const [ficha, setFicha] = useState(false);
+  const [refs, setRefs] = useState(false);
+  const bible = useMemo(() => story?.bible ?? emptyBible(), [story?.bible]);
+  const deferred = useDeferredValue(`${title}\n${body}`);
+  const mentions = useMemo(() => findMentions(deferred, bible), [deferred, bible]);
 
   // Autoguardado (solo si ya hay texto).
   useEffect(() => {
@@ -308,6 +315,8 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
 
   if (!story) return null;
   const words = body.split(/\s+/).filter(Boolean).length;
+  const meta = bible.chapterMeta[realId.current] ?? emptyChapterMeta();
+  const goal = meta.wordGoal;
   const edit = <T,>(fn: (v: T) => void) => (v: T) => {
     dirty.current = true;
     fn(v);
@@ -319,7 +328,17 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
         <button className="icon-btn" aria-label="Volver" onClick={() => goBack({ name: "writeStory", id })}>
           <ArrowLeft size={22} />
         </button>
-        <span className="grow faint small">{words} palabras · se guarda solo</span>
+        <span className="grow faint small ce-count" title="Se guarda solo">
+          {words.toLocaleString("es")}
+          {goal > 0 ? ` / ${goal.toLocaleString("es")}` : ""} palabras
+        </span>
+        <button className="icon-btn" aria-label="Ficha del capítulo" onClick={() => setFicha(true)}>
+          <ClipboardList size={20} />
+        </button>
+        <button className="icon-btn ce-refs-btn" aria-label={`Referencias (${mentions.length})`} onClick={() => setRefs(true)}>
+          <BookUser size={20} />
+          {mentions.length > 0 && <span className="ce-badge">{mentions.length}</span>}
+        </button>
         {existing && (
           <button
             className="icon-btn"
@@ -346,6 +365,11 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
           {story.draft ? "Guardar" : "Publicar"}
         </button>
       </header>
+      {goal > 0 && (
+        <div className={`ce-goal ${words >= goal ? "met" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(words, goal)} aria-label="Meta de palabras">
+          <i style={{ width: `${Math.min(100, (words / goal) * 100)}%` }} />
+        </div>
+      )}
       <input className="ce-title" value={title} onChange={(e) => edit(setTitle)(e.target.value)} placeholder="Título del capítulo" maxLength={100} />
       <textarea className="ce-body" value={body} onChange={(e) => edit(setBody)(e.target.value)} placeholder="Había una vez…" autoFocus={!existing} />
       <div className="ce-price">
@@ -358,6 +382,8 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
           ))}
         </div>
       </div>
+      <ChapterFicha open={ficha} onClose={() => setFicha(false)} storyId={id} chapterId={realId.current} bible={bible} words={words} />
+      <ChapterRefs open={refs} onClose={() => setRefs(false)} mentions={mentions} bible={bible} />
     </div>
   );
 }
