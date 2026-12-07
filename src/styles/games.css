@@ -322,7 +322,7 @@
   font-size: 58px;
   box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.5);
   margin-bottom: 8px;
-  animation: float 4s ease-in-out infinite;
+  animation: icon-in 0.7s var(--ease-out) both;
 }
 
 .game-intro h2 {

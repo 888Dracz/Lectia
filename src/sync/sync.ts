@@ -32,6 +32,7 @@ export function buildPayload(state: PersistedState, now = Date.now()): SyncPaylo
   const keyOf = new Map(Object.values(state.books).map((b) => [b.id, bookKey(b)]));
   const books: Record<string, SyncBook> = {};
   for (const b of Object.values(state.books)) {
+    if (b.storyId) continue;
     books[bookKey(b)] = { title: b.title, location: b.location, readingMs: b.readingMs, status: b.status, finishedAt: b.finishedAt, history: b.history };
   }
   return {

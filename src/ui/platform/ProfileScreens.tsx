@@ -1,8 +1,9 @@
 // Perfil con dinámica de rol: clase, estadísticas en radar (lector y
 // escritor), Dracmas, colecciones, seguidos y accesos a comunidad y ajustes.
-import { ArrowLeft, BarChart3, ChevronRight, Info, Pencil, Settings, Trophy, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, ChevronRight, ImagePlus, Info, Pencil, Settings, Trophy, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { goBack, navigate } from "../../lib/router";
+import { chooseImage, isImageSrc } from "../../lib/image";
 import { formatRelative } from "../../lib/util";
 import { AUTHORS, DRACMA_PACKS, SEED_STORIES } from "../../platform/seed";
 import { readerStats, roleClass, writerStats, type StatAxis } from "../../platform/stats";
@@ -92,7 +93,8 @@ function MyProfile() {
         </button>
       </header>
 
-      <div className="me-card" style={{ ["--av" as string]: account.color }}>
+      <div className={`me-card ${isImageSrc(account.banner) ? "has-banner" : ""}`} style={{ ["--av" as string]: account.color }}>
+        {isImageSrc(account.banner) && <img className="me-banner" src={account.banner} alt="" draggable={false} />}
         <UserAvatar avatar={account.avatar} color={account.color} size={84} />
         <h1 className="me-name">{account.name}</h1>
         <div className="faint">@{account.username}</div>
@@ -253,12 +255,36 @@ function EditProfileSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const [bio, setBio] = useState(account.bio);
   const [avatar, setAvatar] = useState(account.avatar);
   const [color, setColor] = useState(account.color);
+  const [banner, setBanner] = useState(account.banner ?? "");
   const [birth, setBirth] = useState(account.birthYear ? String(account.birthYear) : "");
   return (
     <Sheet open={open} onClose={onClose} title="Editar perfil">
+      <div className={`pe-banner ${banner ? "has" : ""}`} style={{ ["--av" as string]: color }}>
+        {banner && <img src={banner} alt="" draggable={false} />}
+        <div className="pe-banner-actions">
+          <button type="button" className="btn btn-sm btn-outline" onClick={async () => { const img = await chooseImage("banner"); if (img) setBanner(img); }}>
+            <ImagePlus size={15} /> {banner ? "Cambiar fondo" : "Subir fondo"}
+          </button>
+          {banner && (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setBanner("")}>
+              Quitar
+            </button>
+          )}
+        </div>
+      </div>
       <div className="setup-avatar">
         <UserAvatar avatar={avatar} color={color} size={64} />
         <div className="grow">
+          <div className="row" style={{ gap: 8, marginBottom: 8 }}>
+            <button type="button" className="btn btn-sm btn-outline" onClick={async () => { const img = await chooseImage("avatar"); if (img) setAvatar(img); }}>
+              <ImagePlus size={15} /> Subir foto
+            </button>
+            {isImageSrc(avatar) && (
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setAvatar(AVATARS[0])}>
+                Quitar foto
+              </button>
+            )}
+          </div>
           <div className="emoji-row">
             {AVATARS.map((a) => (
               <button key={a} className={avatar === a ? "on" : ""} onClick={() => setAvatar(a)}>
@@ -285,7 +311,7 @@ function EditProfileSheet({ open, onClose }: { open: boolean; onClose: () => voi
         disabled={!name.trim()}
         onClick={() => {
           const y = Number(birth);
-          updateAccount({ name: name.trim(), bio: bio.trim(), avatar, color, birthYear: y > 1900 ? y : null });
+          updateAccount({ name: name.trim(), bio: bio.trim(), avatar, color, banner: banner || undefined, birthYear: y > 1900 ? y : null });
           onClose();
         }}
       >

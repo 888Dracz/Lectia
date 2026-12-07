@@ -75,6 +75,8 @@ export interface GNode {
   choices: Choice[];
   type: NodeType;
   ending: EndingTone | null;
+  /** Ilustración opcional de la sección (imagen reducida). */
+  image?: string;
 }
 export interface GChapter {
   id: string;

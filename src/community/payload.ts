@@ -18,7 +18,7 @@ export function buildSyncPayload(state: PersistedState, now = new Date(), tz = d
     days.push({ day: key, xp: Math.round(d.xp), minutes: Math.floor(d.ms / 60000), counted: dayCounts(d) });
   }
   const streak = streakOf(progress, now);
-  const books = Object.values(state.books);
+  const books = Object.values(state.books).filter((b) => !b.storyId);
   const year = now.getFullYear();
   const reading = state.community.showReadingNow
     ? books

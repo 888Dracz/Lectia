@@ -76,6 +76,8 @@ import { TocSheet } from "./TocSheet";
 import { listVoices, TtsController, ttsSupported } from "./tts";
 import { Cover } from "../components/Cover";
 import { Icon } from "../icons";
+import { logReading as logStoryReading, openChapter as openStoryChapter, storyById } from "../../platform/store";
+import { LectiaEnd } from "./LectiaEnd";
 
 type SheetName = null | "toc" | "format" | "search" | "end" | "tts" | "info" | "edit" | "brightness" | "fontSize";
 type Tool = null | "draw" | "crop";
@@ -252,15 +254,47 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
 
   const percent = loc ? globalPercent(content, loc.chapter, content.kind === "pdf" && pdfPages ? loc.fraction : loc.displayFraction) : book.location?.percent ?? 0;
 
+  // Las historias de Lectia guardan además su avance en la plataforma (historial, capítulos leídos…).
+  const storyStart = useRef({ chapter: -1, pct: book.location?.percent ?? 0, words: 0 });
+  const syncStory = useCallback(
+    (l: ViewLocation, pct: number) => {
+      if (!book.storyId) return;
+      const story = storyById(book.storyId);
+      if (!story || !story.chapters[l.chapter]) return;
+      if (storyStart.current.chapter !== l.chapter) {
+        storyStart.current.chapter = l.chapter;
+        openStoryChapter(story, l.chapter);
+      }
+      storyStart.current.words = story.chapters.reduce((a, c) => a + c.words, 0);
+      logStoryReading(story, l.chapter, l.displayFraction, 0, 0);
+      percentRef.current = pct;
+    },
+    [book.storyId]
+  );
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+  useEffect(
+    () => () => {
+      if (!book.storyId) return;
+      const story = storyById(book.storyId);
+      const ch = storyStart.current.chapter;
+      if (!story || ch < 0) return;
+      const words = Math.max(0, percentRef.current - storyStart.current.pct) * storyStart.current.words;
+      logStoryReading(story, ch, story.chapters[ch] ? Math.min(1, percentRef.current * story.chapters.length - ch) : 0, sessionRef.current.sessionMs(), words);
+    },
+    [book.storyId]
+  );
+
   const onLocation = useCallback(
     (l: ViewLocation) => {
       setLoc(l);
       const pct = globalPercent(content, l.chapter, content.kind === "pdf" && pdfPages ? l.fraction : l.displayFraction);
       percentRef.current = pct;
+      syncStory(l, pct);
       saveLocation(l, pct);
       saveDayPercent(pct);
     },
-    [content, pdfPages, saveLocation, saveDayPercent]
+    [content, pdfPages, saveLocation, saveDayPercent, syncStory]
   );
 
   // --- Marcadores ---------------------------------------------------------------
@@ -455,7 +489,8 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
   };
 
   const onReachEnd = () => {
-    if (book.status !== "finished") setSheet("end");
+    if (book.storyId) setSheet("end");
+    else if (book.status !== "finished") setSheet("end");
     else toast("Llegaste al final del libro", { icon: "flag" });
   };
 
@@ -980,7 +1015,10 @@ function Reader({ book, content }: { book: BookMeta; content: BookContent }) {
         <NotebookView bookId={book.id} content={content} here={here} onBack={() => setNotebookOpen(false)} onGo={goTarget} />
       </NotebookOverlay>
 
-      <Sheet open={sheet === "end"} onClose={() => setSheet(null)}>
+      <Sheet open={sheet === "end" && !!book.storyId} onClose={() => setSheet(null)} height="86vh">
+        {book.storyId && <LectiaEnd storyId={book.storyId} bookId={book.id} onClose={() => setSheet(null)} />}
+      </Sheet>
+      <Sheet open={sheet === "end" && !book.storyId} onClose={() => setSheet(null)}>
         <div className="end-sheet">
           <div className="end-emoji"><Icon name="flag" size={44} /></div>
           <h2 className="display">¡Llegaste al final!</h2>

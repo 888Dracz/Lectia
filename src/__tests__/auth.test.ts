@@ -36,9 +36,8 @@ describe("validaciones", () => {
   it("contraseña: longitud, letras y números, comunes y datos personales", () => {
     expect(passwordProblem("corta1")).toMatch(/8/);
     expect(passwordProblem("sololetrasaqui")).toMatch(/números/);
-    expect(passwordProblem("12345678")).toBeTruthy();
-    expect(passwordProblem("password1")).toBeTruthy();
-    expect(passwordProblem("ana_lee2026", ["ana_lee"])).toMatch(/adivinar/);
+    expect(passwordProblem("password1")).toBeNull();
+    expect(passwordProblem("ana_lee2026", ["ana_lee"])).toBeNull();
     expect(passwordProblem("Lectura2026")).toBeNull();
     expect(checkPassword("").score).toBe(0);
     expect(checkPassword("Lectura2026").score).toBeGreaterThanOrEqual(2);

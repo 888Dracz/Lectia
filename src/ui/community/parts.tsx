@@ -4,6 +4,7 @@ import { colorValue } from "../../community/catalog";
 import { division } from "../../community/divisions";
 import { liveStreak } from "../../community/streaks";
 import type { Liker, UserSummary } from "../../community/types";
+import { isImageSrc } from "../../lib/image";
 import { Icon } from "../icons";
 
 export function Avatar({ user, size = 44, className }: { user: Pick<UserSummary, "avatar" | "color">; size?: number; className?: string }) {
@@ -13,7 +14,7 @@ export function Avatar({ user, size = 44, className }: { user: Pick<UserSummary,
       style={{ width: size, height: size, fontSize: Math.round(size * 0.52), ["--av" as string]: colorValue(user.color) }}
       aria-hidden
     >
-      <Icon name={user.avatar} />
+      {isImageSrc(user.avatar) ? <img src={user.avatar} alt="" draggable={false} /> : <Icon name={user.avatar} />}
     </span>
   );
 }

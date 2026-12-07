@@ -13,6 +13,8 @@ export interface CoverArt {
   to: string;
   emoji: string;
   style: "serif" | "sans" | "script";
+  /** Portada subida por quien escribe (imagen reducida). Sustituye al diseño de colores. */
+  image?: string;
 }
 
 export interface Chapter {
@@ -26,6 +28,27 @@ export interface Chapter {
   words: number;
   /** Capítulo sin publicar (borrador o despublicado): solo lo ve su autor. */
   draft?: boolean;
+  /** Parte del libro a la que pertenece (ver `Story.parts`). */
+  partId?: string;
+  /** Imágenes adjuntas: el texto las coloca con una línea `[[img:ID]]`. */
+  images?: Record<string, string>;
+}
+
+/** Una parte del libro: agrupa capítulos para empezar a leer desde donde se quiera. */
+export interface StoryPart {
+  id: string;
+  title: string;
+}
+
+/** Solicitud para vender capítulos de un libro. Solo se decide con revisión. */
+export interface Monetization {
+  status: "pending" | "approved" | "rejected";
+  requestedAt: number;
+  decidedAt?: number;
+  /** Lo que cuenta quien escribe al pedirlo. */
+  pitch: string;
+  /** Motivo de la decisión del equipo. */
+  note?: string;
 }
 
 /** Nodo de un bookgame: un fragmento y las decisiones que llevan a otros nodos. */
@@ -64,6 +87,10 @@ export interface Story {
   game?: GameDesign;
   /** Precio para desbloquear el libro completo (0 = no se vende completo). */
   fullPrice: number;
+  /** Partes del libro (solo novelas). Cada capítulo apunta a una con `partId`. */
+  parts?: StoryPart[];
+  /** Solicitud de monetización: solo con estado «approved» se pueden poner precios. */
+  monetization?: Monetization;
   /** Borrador: solo lo ve su autor. */
   draft?: boolean;
 }
@@ -166,6 +193,8 @@ export interface Account {
   birthYear: number | null;
   createdAt: number;
   becameWriterAt?: number;
+  /** Fondo de la cabecera del perfil (imagen reducida). */
+  banner?: string;
   email?: string;
   /** Solo en cuentas anteriores al inicio de sesión: se pasa al registro de cuentas. */
   password?: { hash: string; salt: string };

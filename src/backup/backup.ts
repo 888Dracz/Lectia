@@ -94,7 +94,7 @@ export async function createBackup(
   for (const b of books) {
     const cover = await getCover(b.id);
     if (cover) files[`portadas/${b.id}.jpg`] = new Uint8Array(await cover.arrayBuffer());
-    if (includeFiles) {
+    if (includeFiles && !b.storyId) {
       const blob = await getFile(b.id);
       if (blob) files[`libros/${b.id}.${b.format}`] = new Uint8Array(await blob.arrayBuffer());
     }
@@ -223,7 +223,7 @@ export async function restoreBackup(parsed: ParsedBackup, mode: "merge" | "repla
   // Los libros sin archivo (respaldo "solo datos") se conservan si ya existen aquí.
   let missingFiles = 0;
   for (const id of Object.keys(incoming.books)) {
-    if (!parsed.files.has(id) && !(await getFile(id))) missingFiles++;
+    if (!incoming.books[id].storyId && !parsed.files.has(id) && !(await getFile(id))) missingFiles++;
   }
   useStore.getState().replaceState(next);
   flushSave();
