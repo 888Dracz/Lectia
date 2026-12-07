@@ -112,18 +112,24 @@ export async function hydratePlatform(): Promise<void> {
 // --- Catálogo ------------------------------------------------------------------
 
 /** Todas las historias visibles: las de la comunidad y las propias publicadas. */
+/** Lo que ven los lectores: sin capítulos en borrador ni despublicados. */
+export function readerView(story: Story): Story {
+  return story.chapters.some((c) => c.draft) ? { ...story, chapters: story.chapters.filter((c) => !c.draft) } : story;
+}
+
 export function allStories(s: PlatformState = get()): Story[] {
-  const mine = s.myStories.filter((x) => !x.draft);
+  const mine = s.myStories.filter((x) => !x.draft).map(readerView);
   return [...mine, ...SEED_STORIES];
 }
 
 export function storyById(id: string, s: PlatformState = get()): Story | undefined {
-  return s.myStories.find((x) => x.id === id) ?? SEED_STORIES.find((x) => x.id === id);
+  const mine = s.myStories.find((x) => x.id === id);
+  return mine ? readerView(mine) : SEED_STORIES.find((x) => x.id === id);
 }
 
 export function storiesMap(s: PlatformState = get()): Record<string, Story> {
   const out: Record<string, Story> = {};
-  for (const st of [...SEED_STORIES, ...s.myStories]) out[st.id] = st;
+  for (const st of [...SEED_STORIES, ...s.myStories.map(readerView)]) out[st.id] = st;
   return out;
 }
 
@@ -185,7 +191,15 @@ export function topGenres(s: PlatformState = get(), n = 3): string[] {
 
 // --- Cuenta --------------------------------------------------------------------
 
-export function createAccount(input: { name: string; username: string; role: AccountRole; birthYear: number | null; avatar: string; color: string }) {
+export function createAccount(input: {
+  name: string;
+  username: string;
+  role: AccountRole;
+  birthYear: number | null;
+  avatar: string;
+  color: string;
+  password?: { hash: string; salt: string };
+}) {
   const account: Account = {
     id: uid("u-"),
     username: input.username.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 24) || "lector",
@@ -197,6 +211,7 @@ export function createAccount(input: { name: string; username: string; role: Acc
     birthYear: input.birthYear,
     createdAt: Date.now(),
     becameWriterAt: input.role === "writer" ? Date.now() : undefined,
+    password: input.password,
   };
   set((s) => ({
     account,
@@ -592,6 +607,53 @@ export function updateStory(id: string, patch: Partial<Story>) {
   set((s) => ({ myStories: s.myStories.map((x) => (x.id === id ? { ...x, ...patch, updatedAt: Date.now() } : x)) }));
 }
 
+/** Despublica un capítulo de bookgame. Solo el último publicado, para no romper la continuidad. */
+export function unpublishGameChapter(storyId: string, chapterId: string): boolean {
+  const story = get().myStories.find((x) => x.id === storyId);
+  if (!story) return false;
+  const d = designOf(story);
+  const published = d.chapters.filter((c) => c.published);
+  if (published[published.length - 1]?.id !== chapterId) {
+    toast("Solo se puede despublicar el último capítulo publicado", { tone: "error" });
+    return false;
+  }
+  patchStory(storyId, (s) => {
+    const chapters = designOf(s).chapters.map((c) => (c.id === chapterId ? { ...c, published: false, publishedAt: null } : c));
+    return { ...s, draft: !chapters.some((c) => c.published), game: { ...designOf(s), chapters } };
+  });
+  toast("Capítulo despublicado. Los lectores que iban por él lo verán como «Continuará…»");
+  return true;
+}
+
+/** Elimina un capítulo de bookgame. Solo el último, porque los demás dependen de su orden. */
+export function deleteGameChapter(storyId: string, chapterId: string): boolean {
+  const story = get().myStories.find((x) => x.id === storyId);
+  if (!story) return false;
+  const chapters = designOf(story).chapters;
+  if (chapters[chapters.length - 1]?.id !== chapterId) {
+    toast("Solo se puede eliminar el último capítulo", { tone: "error" });
+    return false;
+  }
+  patchStory(storyId, (s) => {
+    const rest = designOf(s).chapters.filter((c) => c.id !== chapterId);
+    return { ...s, draft: !rest.some((c) => c.published), game: { ...designOf(s), chapters: rest } };
+  });
+  return true;
+}
+
+/** Publica o despublica un capítulo de novela. */
+export function setChapterPublished(storyId: string, chapterId: string, published: boolean) {
+  patchStory(storyId, (s) => {
+    const chapters = s.chapters.map((c) => (c.id === chapterId ? { ...c, draft: !published, publishedAt: published && c.draft ? Date.now() : c.publishedAt } : c));
+    // Si ya no queda ningún capítulo publicado, la historia vuelve a borrador.
+    return { ...s, chapters, draft: s.draft || !chapters.some((c) => !c.draft) };
+  });
+}
+
+export function setStoryPublished(storyId: string, published: boolean) {
+  patchStory(storyId, (s) => ({ ...s, draft: !published }));
+}
+
 export function deleteStory(id: string) {
   set((s) => ({ myStories: s.myStories.filter((x) => x.id !== id), library: s.library.filter((x) => x !== id) }));
 }
@@ -601,8 +663,11 @@ export function saveChapter(storyId: string, chapter: Omit<Chapter, "words" | "p
   set((s) => ({
     myStories: s.myStories.map((x) => {
       if (x.id !== storyId) return x;
-      const exists = x.chapters.some((c) => c.id === chapter.id);
-      const full: Chapter = { ...chapter, words, publishedAt: chapter.publishedAt ?? Date.now() };
+      const prev = x.chapters.find((c) => c.id === chapter.id);
+      const exists = !!prev;
+      // Los capítulos nuevos nacen como borrador hasta que se publican.
+      const draft = chapter.draft ?? (prev ? prev.draft : true);
+      const full: Chapter = { ...chapter, words, draft, publishedAt: chapter.publishedAt ?? Date.now() };
       const chapters = exists ? x.chapters.map((c) => (c.id === chapter.id ? full : c)) : [...x.chapters, full];
       return { ...x, chapters, updatedAt: Date.now() };
     }),

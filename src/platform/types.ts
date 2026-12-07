@@ -24,6 +24,8 @@ export interface Chapter {
   price: number;
   publishedAt: number;
   words: number;
+  /** Capítulo sin publicar (borrador o despublicado): solo lo ve su autor. */
+  draft?: boolean;
 }
 
 /** Nodo de un bookgame: un fragmento y las decisiones que llevan a otros nodos. */
@@ -164,4 +166,6 @@ export interface Account {
   birthYear: number | null;
   createdAt: number;
   becameWriterAt?: number;
+  /** Hash de la contraseña (nunca la contraseña). */
+  password?: { hash: string; salt: string };
 }

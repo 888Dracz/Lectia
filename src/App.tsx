@@ -7,6 +7,7 @@ import { CommunityScreen } from "./ui/community/CommunityScreen";
 import { ProfileScreen } from "./ui/community/ProfileScreen";
 import { ShareHost } from "./ui/community/ShareSheet";
 import { DialogHost } from "./ui/components/Dialog";
+import { PasswordGuardHost } from "./ui/platform/PasswordGuard";
 import { BusyOverlay, Celebrations, Toasts } from "./ui/components/Overlays";
 import { GameScreen } from "./ui/games/GameScreen";
 import { TrainScreen } from "./ui/games/TrainScreen";
@@ -181,6 +182,7 @@ export function App() {
       <BusyOverlay />
       <ShareHost />
       <DialogHost />
+      <PasswordGuardHost />
     </div>
   );
 }

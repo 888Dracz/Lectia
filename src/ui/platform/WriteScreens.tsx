@@ -11,7 +11,7 @@ import { GENRES } from "../../platform/seed";
 import { becomeWriter, createStory, deleteChapter, saveChapter, usePlatform } from "../../platform/store";
 import type { CoverArt, Story, StoryKind } from "../../platform/types";
 import { toast } from "../../store/ui";
-import { confirmDialog } from "../components/Dialog";
+import { confirmWithPassword } from "./PasswordGuard";
 import { Sheet } from "../components/Sheet";
 import { Switch } from "../components/controls";
 import { compact, StoryCover } from "./parts";
@@ -344,7 +344,12 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
             className="icon-btn"
             aria-label="Eliminar capítulo"
             onClick={async () => {
-              if (await confirmDialog("¿Eliminar este capítulo?", undefined, "Eliminar", true)) {
+              const ok = await confirmWithPassword({
+                title: `Eliminar «${existing.title}»`,
+                warning: "Este capítulo se borrará para siempre.",
+                points: ["Se pierde su texto y no se puede recuperar.", "Los comentarios de los lectores en este capítulo dejarán de verse."],
+              });
+              if (ok) {
                 deleteChapter(id, existing.id);
                 goBack({ name: "writeStory", id });
               }
@@ -357,12 +362,13 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
           className="btn btn-sm btn-primary"
           disabled={!body.trim()}
           onClick={() => {
-            saveChapter(id, { id: realId.current, title, body, price, publishedAt: existing?.publishedAt });
-            toast(story.draft ? "Capítulo guardado" : "Capítulo publicado ✨", { tone: "success" });
+            const wasPublished = !!existing && !existing.draft;
+            saveChapter(id, { id: realId.current, title, body, price, publishedAt: existing?.publishedAt, draft: false });
+            toast(wasPublished ? "Cambios guardados" : story.draft ? "Capítulo listo: se verá cuando publiques la historia" : "Capítulo publicado ✨", { tone: "success" });
             goBack({ name: "writeStory", id });
           }}
         >
-          {story.draft ? "Guardar" : "Publicar"}
+          {existing && !existing.draft ? "Guardar" : "Publicar"}
         </button>
       </header>
       {goal > 0 && (

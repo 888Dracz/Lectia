@@ -1,9 +1,11 @@
 // Pestaña Capítulos de un bookgame: estado, mapa de ruta, publicar, renombrar y ordenar.
-import { ArrowDown, ArrowUp, CheckCircle2, Map as MapIcon, Pencil, Play, Plus, Trash2, TriangleAlert, UploadCloud } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, EyeOff, Map as MapIcon, Pencil, Play, Plus, Trash2, TriangleAlert, UploadCloud } from "lucide-react";
 import { useState } from "react";
 import { navigate } from "../../../lib/router";
 import { blankChapter, canPublish, designOf, validateChapter, validateRules, type GChapter } from "../../../platform/gamebook";
-import { publishGameChapter, updateGame, usePlatform } from "../../../platform/store";
+import { deleteGameChapter, publishGameChapter, unpublishGameChapter, updateGame, usePlatform } from "../../../platform/store";
+import { toast } from "../../../store/ui";
+import { confirmWithPassword } from "../PasswordGuard";
 import { confirmDialog } from "../../components/Dialog";
 import { Sheet } from "../../components/Sheet";
 
@@ -25,9 +27,22 @@ export function GameChaptersTab({ storyId }: { storyId: string }) {
       [list[i], list[i + dir]] = [list[i + dir], list[i]];
       return { ...g, chapters: list };
     });
+  const lastPublished = [...d.chapters].reverse().find((c) => c.published);
   const del = async (c: GChapter) => {
-    if (!(await confirmDialog(`¿Eliminar «${c.title}»?`, "Se borran todas sus secciones. No se puede deshacer.", "Eliminar", true))) return;
-    updateGame(storyId, (g) => ({ ...g, chapters: g.chapters.filter((x) => x.id !== c.id) }));
+    const ok = await confirmWithPassword({
+      title: `Eliminar «${c.title}»`,
+      warning: "Este capítulo se borrará para siempre.",
+      points: [
+        c.nodes.length === 1 ? "Se pierde su sección, con sus opciones y efectos." : `Se pierden sus ${c.nodes.length} secciones, opciones y efectos.`,
+        ...(c.published ? ["Está publicado: los lectores que iban por él volverán a «Continuará…»."] : []),
+        "Las habilidades, objetos y estadísticas de las Reglas no se borran.",
+      ],
+    });
+    if (ok && deleteGameChapter(storyId, c.id)) toast("Capítulo eliminado");
+  };
+  const unpublish = async (c: GChapter) => {
+    if (await confirmDialog(`¿Despublicar «${c.title}»?`, "Los lectores dejarán de verlo. Quienes iban por él verán «Continuará…» y conservan su avance.", "Despublicar", true))
+      unpublishGameChapter(storyId, c.id);
   };
 
   return (
@@ -50,7 +65,9 @@ export function GameChaptersTab({ storyId }: { storyId: string }) {
           <Plus size={15} /> Nuevo
         </button>
       </div>
-      <p className="faint small gch-intro">Un capítulo se publica cuando todas sus rutas llegan a un final o a una salida. Se publican en orden.</p>
+      <p className="faint small gch-intro">
+        Un capítulo se publica cuando todas sus rutas llegan a un final o a una salida. Se publican en orden. Para no romper la historia, solo se puede despublicar el último capítulo publicado y eliminar el último capítulo; para borrarlo todo, elimina el bookgame desde «Datos».
+      </p>
 
       <div className="gch-list">
         {d.chapters.map((c, i) => {
@@ -59,8 +76,10 @@ export function GameChaptersTab({ storyId }: { storyId: string }) {
           const status = c.published ? "pub" : errs.length ? "bad" : "ready";
           const prev = d.chapters[i - 1];
           const next = d.chapters[i + 1];
-          const canUp = i > 0 && !(c.published === false && prev?.published) ;
-          const canDown = i < d.chapters.length - 1 && !(c.published && !next?.published);
+          // Los capítulos publicados no se mueven: cambiar su orden rompería las partidas de los lectores.
+          const canUp = i > 0 && !c.published && !prev?.published;
+          const canDown = i < d.chapters.length - 1 && !c.published && !next?.published;
+          const isLast = i === d.chapters.length - 1;
           return (
             <article key={c.id} className={`gch-card ${status}`}>
               <div className="gch-head">
@@ -97,6 +116,11 @@ export function GameChaptersTab({ storyId }: { storyId: string }) {
                     <UploadCloud size={15} /> Publicar
                   </button>
                 )}
+                {c.published && lastPublished?.id === c.id && (
+                  <button className="btn btn-sm btn-ghost" onClick={() => unpublish(c)}>
+                    <EyeOff size={15} /> Despublicar
+                  </button>
+                )}
                 <span className="grow" />
                 <button className="icon-btn" aria-label="Subir capítulo" disabled={!canUp} onClick={() => move(i, -1)}>
                   <ArrowUp size={17} />
@@ -108,7 +132,13 @@ export function GameChaptersTab({ storyId }: { storyId: string }) {
                   <Pencil size={17} />
                 </button>
                 {d.chapters.length > 1 && (
-                  <button className="icon-btn" aria-label="Eliminar capítulo" onClick={() => del(c)}>
+                  <button
+                    className="icon-btn"
+                    aria-label="Eliminar capítulo"
+                    disabled={!isLast}
+                    title={isLast ? undefined : "Solo se puede eliminar el último capítulo"}
+                    onClick={() => del(c)}
+                  >
                     <Trash2 size={17} />
                   </button>
                 )}

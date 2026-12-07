@@ -303,3 +303,12 @@
 .train-quests-toggle .grow { text-align: left; }
 .story-stats { gap: 14px; flex-wrap: wrap; }
 .story-stats span { white-space: nowrap; }
+
+/* Confirmación con contraseña */
+.guard-warning { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r-m); background: rgba(255, 107, 107, 0.12); color: var(--red); }
+.guard-warning b { color: var(--text); display: block; line-height: 1.4; }
+.guard-warning ul { margin: 6px 0 0 16px; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+.guard-warning svg { flex-shrink: 0; margin-top: 2px; }
+.guard .field-label { display: flex; align-items: center; gap: 5px; }
+.guard-error { color: var(--red); font-weight: 650; font-size: 13.5px; margin-top: 8px; }
+.guard-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

@@ -3,7 +3,7 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { useState } from "react";
 import { goBack, navigate, type WorkshopTab } from "../../../lib/router";
 import { deleteStory, updateStory, usePlatform } from "../../../platform/store";
-import { confirmDialog } from "../../components/Dialog";
+import { confirmWithPassword } from "../PasswordGuard";
 import { StoryCover } from "../parts";
 import { StoryForm } from "../WriteScreens";
 import { CharactersTab } from "./CharactersTab";
@@ -94,7 +94,20 @@ export function WorkshopScreen({ id, tab }: { id: string; tab?: WorkshopTab }) {
         onDelete={
           story.kind === "bookgame"
             ? async () => {
-                if (await confirmDialog("¿Eliminar este bookgame?", "Se borran todos sus capítulos y reglas. No se puede deshacer.", "Eliminar", true)) {
+                setEditing(false);
+                const chapters = story.game?.chapters.length ?? 0;
+                const ok = await confirmWithPassword({
+                  title: "Eliminar todo el bookgame",
+                  warning: `«${story.title}» se borrará por completo y no se puede deshacer.`,
+                  points: [
+                    chapters === 1 ? "Se borra su capítulo con todas sus secciones." : `Se borran sus ${chapters} capítulos con todas sus secciones.`,
+                    "Se borran sus reglas: estadísticas, habilidades y objetos.",
+                    "Se borran tus personajes, mapa, mundo y notas de esta historia.",
+                    "Desaparece de Lectia y las partidas de tus lectores se pierden.",
+                  ],
+                  confirm: "Eliminar bookgame",
+                });
+                if (ok) {
                   deleteStory(id);
                   setEditing(false);
                   navigate({ name: "write" }, { replace: true });

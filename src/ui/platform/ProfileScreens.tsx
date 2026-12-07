@@ -23,6 +23,8 @@ import {
 } from "../../platform/store";
 import type { AccountRole, Collection } from "../../platform/types";
 import { useStore } from "../../store/store";
+import { toast } from "../../store/ui";
+import { hashPassword, MIN_PASSWORD, passwordProblem, verifyPassword } from "../../platform/security";
 import { Sheet } from "../components/Sheet";
 import { Segmented, Switch } from "../components/controls";
 import { DonateSheet } from "./StoryScreen";
@@ -73,6 +75,9 @@ function AccountSetup() {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [birth, setBirth] = useState("");
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [creating, setCreating] = useState(false);
   const [avatar, setAvatar] = useState(AVATARS[0]);
   const [color, setColor] = useState(COLORS[0]);
   const year = Number(birth);
@@ -126,11 +131,24 @@ function AccountSetup() {
       <label className="field-label">Año de nacimiento (opcional)</label>
       <input className="input" inputMode="numeric" value={birth} onChange={(e) => setBirth(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="2004" />
       <p className="faint small">Solo se usa para comparar tu velocidad de lectura con la de tu edad. No se muestra.</p>
+      <label className="field-label">Contraseña</label>
+      <input className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder={`Mínimo ${MIN_PASSWORD} caracteres`} />
+      <label className="field-label">Repite la contraseña</label>
+      <input className="input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+      {pw && pw2 && passwordProblem(pw, pw2) && <p className="guard-error">{passwordProblem(pw, pw2)}</p>}
+      <p className="faint small">Se te pedirá para confirmar acciones que no se pueden deshacer, como borrar capítulos o historias.</p>
       <button
         className="btn btn-primary btn-block"
         style={{ marginTop: 18 }}
-        disabled={!name.trim() || username.length < 3 || !validYear}
-        onClick={() => createAccount({ name, username, role, birthYear: birth ? year : null, avatar, color })}
+        disabled={!name.trim() || username.length < 3 || !validYear || !!passwordProblem(pw, pw2) || creating}
+        onClick={async () => {
+          setCreating(true);
+          try {
+            createAccount({ name, username, role, birthYear: birth ? year : null, avatar, color, password: await hashPassword(pw) });
+          } finally {
+            setCreating(false);
+          }
+        }}
       >
         Crear cuenta de {role === "writer" ? "escritor" : "lector"}
       </button>
@@ -357,7 +375,68 @@ function EditProfileSheet({ open, onClose }: { open: boolean; onClose: () => voi
       >
         Guardar
       </button>
+      <PasswordSection />
     </Sheet>
+  );
+}
+
+/** Crear o cambiar la contraseña de la cuenta (pide la actual si ya existe). */
+function PasswordSection() {
+  const record = usePlatform((s) => s.account?.password);
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const reset = () => {
+    setOpen(false);
+    setCurrent("");
+    setPw("");
+    setPw2("");
+    setError(null);
+  };
+  if (!open) {
+    return (
+      <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => setOpen(true)}>
+        🔒 {record ? "Cambiar contraseña" : "Crear contraseña"}
+      </button>
+    );
+  }
+  return (
+    <form
+      className="card-flat"
+      style={{ marginTop: 14, padding: 14 }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setError(null);
+        if (record && !(await verifyPassword(current, record))) return setError("La contraseña actual no es correcta");
+        const problem = passwordProblem(pw, pw2);
+        if (problem) return setError(problem);
+        updateAccount({ password: await hashPassword(pw) });
+        toast("Contraseña guardada 🔒", { tone: "success" });
+        reset();
+      }}
+    >
+      {record && (
+        <>
+          <label className="field-label">Contraseña actual</label>
+          <input className="input" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+        </>
+      )}
+      <label className="field-label">Nueva contraseña</label>
+      <input className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+      <label className="field-label">Repite la nueva contraseña</label>
+      <input className="input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+      {error && <p className="guard-error">{error}</p>}
+      <div className="guard-actions">
+        <button type="button" className="btn btn-ghost" onClick={reset}>
+          Cancelar
+        </button>
+        <button type="submit" className="btn btn-primary" disabled={!pw || !pw2}>
+          Guardar contraseña
+        </button>
+      </div>
+    </form>
   );
 }
 

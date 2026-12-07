@@ -49,6 +49,28 @@ export function BookgamePlayer({ id }: { id: string }) {
     );
   }
 
+  // El autor despublicó el capítulo en el que iba el lector: se conserva su avance.
+  const chapter = d.chapters.find((c) => c.id === play.chapterId);
+  if (chapter && !chapter.published) {
+    return (
+      <div className="screen">
+        <div className="empty">
+          <div className="empty-art">⏳</div>
+          <h2>Continuará…</h2>
+          <p>El autor retiró «{chapter.title}» por ahora. Tu avance está guardado y podrás seguir cuando vuelva a publicarlo.</p>
+          <div className="actions">
+            <button className="btn btn-primary" onClick={() => goBack({ name: "story", id })}>
+              Volver
+            </button>
+            <button className="btn btn-ghost" onClick={() => startGame(story)}>
+              Empezar de nuevo
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const keys = endingKeys(d);
   const found = (p?.endings ?? []).filter((e) => keys.includes(e)).length;
 
