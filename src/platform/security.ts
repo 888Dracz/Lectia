@@ -17,10 +17,11 @@ export interface PasswordRecord {
   salt: string;
 }
 
-export const MIN_PASSWORD = 6;
+export const MIN_PASSWORD = 8;
 
 export function passwordProblem(pw: string, confirm?: string): string | null {
   if (pw.length < MIN_PASSWORD) return `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres`;
+  if (!/\p{L}/u.test(pw) || !/\d/.test(pw)) return "Combina letras y números";
   if (confirm !== undefined && pw !== confirm) return "Las contraseñas no coinciden";
   return null;
 }

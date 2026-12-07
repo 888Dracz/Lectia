@@ -8,6 +8,8 @@ import { ProfileScreen } from "./ui/community/ProfileScreen";
 import { ShareHost } from "./ui/community/ShareSheet";
 import { DialogHost } from "./ui/components/Dialog";
 import { PasswordGuardHost } from "./ui/platform/PasswordGuard";
+import { useAuth } from "./platform/auth";
+import { AuthFlow, RecoveryCodeScreen } from "./ui/auth/AuthFlow";
 import { BusyOverlay, Celebrations, Toasts } from "./ui/components/Overlays";
 import { GameScreen } from "./ui/games/GameScreen";
 import { TrainScreen } from "./ui/games/TrainScreen";
@@ -121,6 +123,9 @@ export function App() {
   const storeReady = useStore((s) => s.hydrated);
   const platformReady = usePlatform((s) => s.hydrated);
   const hydrated = storeReady && platformReady;
+  const session = useAuth((s) => s.session);
+  // Sin sesión y sin haber elegido explorar sin cuenta: pantalla de bienvenida.
+  const needsAuth = !session.id && !session.guest;
   const route = useRoute();
   useAppTheme();
 
@@ -181,6 +186,8 @@ export function App() {
       <Celebrations />
       <BusyOverlay />
       <ShareHost />
+      {needsAuth && <AuthFlow gate />}
+      <RecoveryCodeScreen />
       <DialogHost />
       <PasswordGuardHost />
     </div>

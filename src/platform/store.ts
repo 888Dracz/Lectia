@@ -88,7 +88,9 @@ const initial: PlatformState = {
 
 export const usePlatform = create<PlatformState>(() => initial);
 
-const KV = "plataforma";
+/** Clave donde se guardan los datos de quien usa la app (cada cuenta tiene la suya). */
+export const dataKeyFor = (id: string | null) => (id ? `plataforma:${id}` : "plataforma:invitado");
+let dataKey = dataKeyFor(null);
 const set = (patch: Partial<PlatformState> | ((s: PlatformState) => Partial<PlatformState>)) => {
   usePlatform.setState(patch);
   scheduleSave();
@@ -98,15 +100,39 @@ const get = () => usePlatform.getState();
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function scheduleSave() {
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const { hydrated: _h, ...rest } = get();
-    void setKV(KV, rest).catch(() => undefined);
-  }, 300);
+  saveTimer = setTimeout(() => void flushSave(), 300);
 }
 
-export async function hydratePlatform(): Promise<void> {
-  const saved = await getKV<Partial<PlatformState>>(KV).catch(() => undefined);
+/** Guarda ahora mismo los datos pendientes. */
+export async function flushSave(): Promise<void> {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  const { hydrated, ...rest } = get();
+  if (!hydrated) return;
+  await setKV(dataKey, rest).catch(() => undefined);
+}
+
+/** Carga los datos de una cuenta (o del modo sin cuenta), guardando antes los actuales. */
+export async function loadData(accountId: string | null): Promise<void> {
+  await flushSave();
+  dataKey = dataKeyFor(accountId);
+  const saved = await getKV<Partial<PlatformState>>(dataKey).catch(() => undefined);
   usePlatform.setState({ ...initial, ...(saved ?? {}), hydrated: true });
+}
+
+/** Al crear una cuenta, lo que se hizo sin cuenta pasa a ser de la cuenta nueva. */
+export async function adoptGuestData(accountId: string): Promise<void> {
+  const guestKey = dataKeyFor(null);
+  dataKey = dataKeyFor(accountId);
+  await flushSave();
+  await setKV(guestKey, null).catch(() => undefined);
+}
+
+/** Borra por completo los datos de una cuenta. */
+export async function eraseData(accountId: string): Promise<void> {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  await setKV(dataKeyFor(accountId), null).catch(() => undefined);
 }
 
 // --- Catálogo ------------------------------------------------------------------
@@ -192,16 +218,18 @@ export function topGenres(s: PlatformState = get(), n = 3): string[] {
 // --- Cuenta --------------------------------------------------------------------
 
 export function createAccount(input: {
+  id?: string;
+  email?: string;
   name: string;
   username: string;
   role: AccountRole;
   birthYear: number | null;
   avatar: string;
   color: string;
-  password?: { hash: string; salt: string };
 }) {
   const account: Account = {
-    id: uid("u-"),
+    id: input.id ?? uid("u-"),
+    email: input.email,
     username: input.username.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 24) || "lector",
     name: input.name.trim() || "Lector",
     avatar: input.avatar,
@@ -211,7 +239,6 @@ export function createAccount(input: {
     birthYear: input.birthYear,
     createdAt: Date.now(),
     becameWriterAt: input.role === "writer" ? Date.now() : undefined,
-    password: input.password,
   };
   set((s) => ({
     account,

@@ -1,6 +1,6 @@
 // Perfil con dinámica de rol: clase, estadísticas en radar (lector y
 // escritor), Dracmas, colecciones, seguidos y accesos a comunidad y ajustes.
-import { ArrowLeft, BarChart3, Check, ChevronRight, Info, Pencil, Settings, Trophy, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, ChevronRight, Info, Pencil, Settings, Trophy, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { goBack, navigate } from "../../lib/router";
 import { formatRelative } from "../../lib/util";
@@ -9,7 +9,6 @@ import { readerStats, roleClass, writerStats, type StatAxis } from "../../platfo
 import {
   authorOf,
   becomeWriter,
-  createAccount,
   deleteCollection,
   measuredWpm,
   recharge,
@@ -21,10 +20,10 @@ import {
   usePlatform,
   writerInput,
 } from "../../platform/store";
-import type { AccountRole, Collection } from "../../platform/types";
+import type { Collection } from "../../platform/types";
 import { useStore } from "../../store/store";
-import { toast } from "../../store/ui";
-import { hashPassword, MIN_PASSWORD, passwordProblem, verifyPassword } from "../../platform/security";
+import { AuthFlow } from "../auth/AuthFlow";
+import { SecuritySection } from "../auth/SecuritySection";
 import { Sheet } from "../components/Sheet";
 import { Segmented, Switch } from "../components/controls";
 import { DonateSheet } from "./StoryScreen";
@@ -67,94 +66,8 @@ function useReaderAxes(): StatAxis[] {
 
 export function MeScreen() {
   const account = usePlatform((s) => s.account);
-  if (!account) return <AccountSetup />;
+  if (!account) return <AuthFlow />;
   return <MyProfile />;
-}
-
-function AccountSetup() {
-  const [role, setRole] = useState<AccountRole>("reader");
-  const [name, setName] = useState("");
-  const [username, setUsername] = useState("");
-  const [birth, setBirth] = useState("");
-  const [pw, setPw] = useState("");
-  const [pw2, setPw2] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [avatar, setAvatar] = useState(AVATARS[0]);
-  const [color, setColor] = useState(COLORS[0]);
-  const year = Number(birth);
-  const validYear = !birth || (year > 1900 && year <= new Date().getFullYear() - 5);
-  return (
-    <div className="screen me-setup">
-      <header className="screen-header">
-        <div>
-          <div className="eyebrow">Únete a la comunidad</div>
-          <h1 className="screen-title">Crea tu perfil</h1>
-        </div>
-      </header>
-      <div className="role-pick">
-        {(
-          [
-            ["reader", "library", "Lector", "Lee, comenta, sigue autores y apoya tus historias favoritas."],
-            ["writer", "pen-line", "Escritor", "Todo lo del lector, y además publica tus novelas y bookgames."],
-          ] as const
-        ).map(([r, e, t, d]) => (
-          <button key={r} className={`role-card ${role === r ? "on" : ""}`} onClick={() => setRole(r)}>
-            <span className="role-emoji">{e}</span>
-            <b>{t}</b>
-            <span className="faint small">{d}</span>
-            {role === r && <Check size={18} className="role-check" />}
-          </button>
-        ))}
-      </div>
-      <p className="faint small">Si empiezas como lector, puedes pasarte a escritor cuando quieras.</p>
-
-      <div className="setup-avatar">
-        <UserAvatar avatar={avatar} color={color} size={72} />
-        <div className="grow">
-          <div className="emoji-row">
-            {AVATARS.map((a) => (
-              <button key={a} className={avatar === a ? "on" : ""} onClick={() => setAvatar(a)}>
-                <Icon name={a} />
-              </button>
-            ))}
-          </div>
-          <div className="palette-row">
-            {COLORS.map((c) => (
-              <button key={c} className={`palette ${color === c ? "on" : ""}`} style={{ background: c }} onClick={() => setColor(c)} aria-label="Color" />
-            ))}
-          </div>
-        </div>
-      </div>
-      <label className="field-label">Nombre</label>
-      <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Cómo quieres que te vean" />
-      <label className="field-label">Usuario</label>
-      <input className="input" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, ""))} maxLength={24} placeholder="tu_usuario" />
-      <label className="field-label">Año de nacimiento (opcional)</label>
-      <input className="input" inputMode="numeric" value={birth} onChange={(e) => setBirth(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="2004" />
-      <p className="faint small">Solo se usa para comparar tu velocidad de lectura con la de tu edad. No se muestra.</p>
-      <label className="field-label">Contraseña</label>
-      <input className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder={`Mínimo ${MIN_PASSWORD} caracteres`} />
-      <label className="field-label">Repite la contraseña</label>
-      <input className="input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
-      {pw && pw2 && passwordProblem(pw, pw2) && <p className="guard-error">{passwordProblem(pw, pw2)}</p>}
-      <p className="faint small">Se te pedirá para confirmar acciones que no se pueden deshacer, como borrar capítulos o historias.</p>
-      <button
-        className="btn btn-primary btn-block"
-        style={{ marginTop: 18 }}
-        disabled={!name.trim() || username.length < 3 || !validYear || !!passwordProblem(pw, pw2) || creating}
-        onClick={async () => {
-          setCreating(true);
-          try {
-            createAccount({ name, username, role, birthYear: birth ? year : null, avatar, color, password: await hashPassword(pw) });
-          } finally {
-            setCreating(false);
-          }
-        }}
-      >
-        Crear cuenta de {role === "writer" ? "escritor" : "lector"}
-      </button>
-    </div>
-  );
 }
 
 function MyProfile() {
@@ -184,7 +97,7 @@ function MyProfile() {
         <h1 className="me-name">{account.name}</h1>
         <div className="faint">@{account.username}</div>
         <div className="me-badges">
-          <span className={`role-badge ${account.role}`}>{writer ? <><Icon name="pen-line" size={13} /> Escritor</> : <><Icon name="library" size={13} /> Lector</>}</span>
+          <span className={`role-badge ${account.role === "writer" ? "writer" : "plain"}`}>{writer ? <><Icon name="pen-line" size={13} /> Escritor</> : <><Icon name="library" size={13} /> Lector</>}</span>
           <span className="class-badge">
             <Icon name={cls.emoji} /> {cls.name} · Poder {cls.power}
           </span>
@@ -327,6 +240,8 @@ function MyProfile() {
         </div>
       </section>
 
+      <SecuritySection />
+
       <EditProfileSheet open={editing} onClose={() => setEditing(false)} />
     </div>
   );
@@ -376,68 +291,7 @@ function EditProfileSheet({ open, onClose }: { open: boolean; onClose: () => voi
       >
         Guardar
       </button>
-      <PasswordSection />
     </Sheet>
-  );
-}
-
-/** Crear o cambiar la contraseña de la cuenta (pide la actual si ya existe). */
-function PasswordSection() {
-  const record = usePlatform((s) => s.account?.password);
-  const [open, setOpen] = useState(false);
-  const [current, setCurrent] = useState("");
-  const [pw, setPw] = useState("");
-  const [pw2, setPw2] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const reset = () => {
-    setOpen(false);
-    setCurrent("");
-    setPw("");
-    setPw2("");
-    setError(null);
-  };
-  if (!open) {
-    return (
-      <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => setOpen(true)}>
-        <Icon name="lock" size={15} /> {record ? "Cambiar contraseña" : "Crear contraseña"}
-      </button>
-    );
-  }
-  return (
-    <form
-      className="card-flat"
-      style={{ marginTop: 14, padding: 14 }}
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setError(null);
-        if (record && !(await verifyPassword(current, record))) return setError("La contraseña actual no es correcta");
-        const problem = passwordProblem(pw, pw2);
-        if (problem) return setError(problem);
-        updateAccount({ password: await hashPassword(pw) });
-        toast("Contraseña guardada", { tone: "success" });
-        reset();
-      }}
-    >
-      {record && (
-        <>
-          <label className="field-label">Contraseña actual</label>
-          <input className="input" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-        </>
-      )}
-      <label className="field-label">Nueva contraseña</label>
-      <input className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-      <label className="field-label">Repite la nueva contraseña</label>
-      <input className="input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
-      {error && <p className="guard-error">{error}</p>}
-      <div className="guard-actions">
-        <button type="button" className="btn btn-ghost" onClick={reset}>
-          Cancelar
-        </button>
-        <button type="submit" className="btn btn-primary" disabled={!pw || !pw2}>
-          Guardar contraseña
-        </button>
-      </div>
-    </form>
   );
 }
 

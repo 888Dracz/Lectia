@@ -166,6 +166,7 @@ export interface Account {
   birthYear: number | null;
   createdAt: number;
   becameWriterAt?: number;
-  /** Hash de la contraseña (nunca la contraseña). */
+  email?: string;
+  /** Solo en cuentas anteriores al inicio de sesión: se pasa al registro de cuentas. */
   password?: { hash: string; salt: string };
 }
