@@ -206,6 +206,7 @@ export function GameView(p: GameViewProps) {
         )}
         {chapter?.intro.trim() && node.id === chapter.start && <p className="gv-intro">{chapter.intro}</p>}
         {node.title && <h1>{interpolate(node.title, d, shown)}</h1>}
+        {node.image && node.image.startsWith("data:image/") && <img className="gv-image" src={node.image} alt="" />}
         {paragraphs.map((t, i) => (
           <p key={i} className="gv-body">
             {t}

@@ -76,6 +76,7 @@ let cached: { id: string; key: string; content: BookContent } | null = null;
 
 export async function openBookContent(meta: BookMeta): Promise<BookContent> {
   // Si cambian las opciones del motor (estilos, limpieza…) se vuelve a interpretar.
+  if (meta.storyId) return (await import("./lectia")).contentForMeta(meta);
   const key = engineKey();
   if (cached?.id === meta.id && cached.key === key) return cached.content;
   const blob = await getFile(meta.id);

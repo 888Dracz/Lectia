@@ -8,6 +8,7 @@ export type Route =
   | { name: "chapter"; id: string; index: number }
   | { name: "play"; id: string }
   | { name: "author"; id: string }
+  | { name: "genre"; id: string }
   | { name: "shelf"; tab: ShelfTab }
   | { name: "write" }
   | { name: "writeStory"; id: string; tab?: WorkshopTab }
@@ -54,6 +55,9 @@ export function parseHash(hash: string): Route {
       return parts[1] ? { name: "play", id: parts[1] } : { name: "home" };
     case "autor":
       return parts[1] ? { name: "author", id: parts[1] } : { name: "home" };
+    case "genero":
+    case "top":
+      return { name: "genre", id: parts[1] ?? "todos" };
     case "biblioteca":
       if (parts[1] === "archivos") return { name: "library" };
       return { name: "shelf", tab: parts[1] === "historial" ? "history" : "lectia" };
@@ -101,6 +105,8 @@ export function routeToHash(r: Route): string {
       return `#/historia/${encodeURIComponent(r.id)}/cap/${r.index}`;
     case "play":
       return `#/jugar/${encodeURIComponent(r.id)}`;
+    case "genre":
+      return `#/genero/${encodeURIComponent(r.id)}`;
     case "author":
       return `#/autor/${encodeURIComponent(r.id)}`;
     case "shelf":

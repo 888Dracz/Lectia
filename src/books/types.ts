@@ -60,6 +60,8 @@ export interface BookMeta {
   pdfMode?: "pages" | "text";
   /** Libro de muestra incluido con la app. */
   sample?: boolean;
+  /** Historia de Lectia que se lee con este lector (no tiene archivo propio). */
+  storyId?: string;
 }
 
 export interface TocItem {

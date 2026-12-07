@@ -83,38 +83,32 @@ export function usernameProblem(username: string): string | null {
   return null;
 }
 
-const COMMON = new Set(["12345678", "123456789", "1234567890", "password", "password1", "contrasena", "contrasena1", "qwertyui", "qwerty123", "11111111", "abc12345", "iloveyou", "lectia123", "admin123"]);
-
 export interface PasswordCheck {
   length: boolean;
   letter: boolean;
   number: boolean;
-  common: boolean;
   /** 0 (vacía) a 4 (muy fuerte). */
   score: 0 | 1 | 2 | 3 | 4;
 }
 
-export function checkPassword(pw: string, personal: string[] = []): PasswordCheck {
+export function checkPassword(pw: string, _personal: string[] = []): PasswordCheck {
   const length = pw.length >= MIN_PASSWORD;
   const letter = /\p{L}/u.test(pw);
   const number = /\d/.test(pw);
-  const lower = pw.toLowerCase();
-  const common = !COMMON.has(lower) && !personal.some((p) => p.length >= 3 && lower.includes(p.toLowerCase()));
   let score = 0;
   if (pw) {
     score = 1;
-    if (length && letter && number && common) score = 2;
+    if (length && letter && number) score = 2;
     if (score === 2 && pw.length >= 12) score = 3;
     if (score === 3 && /[^\p{L}\d]/u.test(pw) && /\p{Lu}/u.test(pw) && /\p{Ll}/u.test(pw)) score = 4;
   }
-  return { length, letter, number, common, score: score as PasswordCheck["score"] };
+  return { length, letter, number, score: score as PasswordCheck["score"] };
 }
 
 export function passwordProblem(pw: string, personal: string[] = []): string | null {
   const c = checkPassword(pw, personal);
   if (!c.length) return `Usa al menos ${MIN_PASSWORD} caracteres`;
   if (!c.letter || !c.number) return "Combina letras y números";
-  if (!c.common) return "Esa contraseña es muy fácil de adivinar";
   return null;
 }
 

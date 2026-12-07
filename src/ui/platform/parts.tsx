@@ -7,6 +7,7 @@ import { genreLabel } from "../../platform/seed";
 import { authorOf, storyFraction, usePlatform } from "../../platform/store";
 import type { StatAxis } from "../../platform/stats";
 import type { CoverArt, Story } from "../../platform/types";
+import { isImageSrc } from "../../lib/image";
 import { Icon } from "../icons";
 
 export function compact(n: number): string {
@@ -19,10 +20,16 @@ export function StoryCover({ story, size = "m" }: { story: Pick<Story, "title" |
   const author = authorOf(story.authorId);
   const c = story.cover;
   return (
-    <div className={`scover scover-${size} scover-${c.style}`} style={{ background: `linear-gradient(160deg, ${c.from}, ${c.to})` }} aria-hidden>
-      <span className="scover-emoji"><Icon name={c.emoji} /></span>
-      <span className="scover-title">{story.title}</span>
-      {size !== "s" && <span className="scover-author">{author?.name ?? ""}</span>}
+    <div className={`scover scover-${size} scover-${c.style} ${isImageSrc(c.image) ? "has-image" : ""}`} style={{ background: `linear-gradient(160deg, ${c.from}, ${c.to})` }} aria-hidden>
+      {isImageSrc(c.image) ? (
+        <img className="scover-img" src={c.image} alt="" draggable={false} />
+      ) : (
+        <>
+          <span className="scover-emoji"><Icon name={c.emoji} /></span>
+          <span className="scover-title">{story.title}</span>
+          {size !== "s" && <span className="scover-author">{author?.name ?? ""}</span>}
+        </>
+      )}
       {story.kind === "bookgame" && (
         <span className="scover-badge">
           <Gamepad2 size={11} /> Bookgame
@@ -175,7 +182,7 @@ export function ProgressLine({ value }: { value: number }) {
 export function UserAvatar({ avatar, color, size = 44 }: { avatar: string; color: string; size?: number }) {
   return (
     <span className="avatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.52), ["--av" as string]: color }} aria-hidden>
-      <Icon name={avatar} />
+      {isImageSrc(avatar) ? <img src={avatar} alt="" draggable={false} /> : <Icon name={avatar} />}
     </span>
   );
 }

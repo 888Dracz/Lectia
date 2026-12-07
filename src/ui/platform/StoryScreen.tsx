@@ -7,9 +7,12 @@ import { endingCount } from "../../platform/gamebook";
 import { genreLabel } from "../../platform/seed";
 import {
   authorOf,
+  bestRanks,
+  chaptersByPart,
   createCollection,
   donate,
   isUnlocked,
+  similarStories,
   startGame,
   storyById,
   storyFraction,
@@ -25,7 +28,8 @@ import type { Chapter, Story } from "../../platform/types";
 import { toast } from "../../store/ui";
 import { Sheet } from "../components/Sheet";
 import { Comments } from "./Comments";
-import { compact, DracmaAmount, DracmaIcon, ProgressLine, StoryCover, UserAvatar } from "./parts";
+import { openStoryInReader } from "../../books/lectia";
+import { Carousel, compact, DracmaAmount, DracmaIcon, ProgressLine, StoryCard, StoryCover, UserAvatar } from "./parts";
 import { Icon } from "../icons";
 
 export function StoryScreen({ id }: { id: string }) {
@@ -58,19 +62,21 @@ export function StoryScreen({ id }: { id: string }) {
   const following = state.following.includes(story.authorId);
   const words = story.chapters.reduce((a, c) => a + c.words, 0);
   const allUnlocked = state.unlocked[story.id] === "all";
+  const ranks = bestRanks(story, state);
+  const similar = similarStories(story, state, 10);
 
   const read = (index: number) => {
     const ch = story.chapters[index];
     if (!ch) return;
     if (!isUnlocked(story, ch, state)) return setBuy(ch);
-    navigate({ name: "chapter", id: story.id, index });
+    void openStoryInReader(story, index);
   };
 
   const primary = () => {
     if (story.kind === "bookgame") {
       if (!p?.game) startGame(story);
       navigate({ name: "play", id: story.id });
-    } else read(p ? p.chapterIndex : 0);
+    } else read(Math.min(p ? p.chapterIndex : 0, Math.max(0, story.chapters.length - 1)));
   };
 
   return (
@@ -132,6 +138,16 @@ export function StoryScreen({ id }: { id: string }) {
         </button>
       </div>
 
+      {ranks.length > 0 && (
+        <div className="rank-badges">
+          {ranks.slice(0, 3).map((r) => (
+            <button key={r.genre} className="rank-badge" onClick={() => navigate({ name: "genre", id: r.genre })}>
+              <Icon name="trophy" size={13} /> #{r.rank} en {genreLabel(r.genre)}
+            </button>
+          ))}
+        </div>
+      )}
+
       {f > 0 && (
         <div className="story-progress">
           <ProgressLine value={f} />
@@ -144,9 +160,9 @@ export function StoryScreen({ id }: { id: string }) {
         {story.status === "complete" ? <span className="tag ok">Completa</span> : <span className="tag">En curso</span>}
         {story.mature && <span className="tag warn">+16</span>}
         {story.genres.map((g) => (
-          <span key={g} className="tag">
+          <button key={g} className="tag link" onClick={() => navigate({ name: "genre", id: g })}>
             {genreLabel(g)}
-          </span>
+          </button>
         ))}
         {story.tags.map((t) => (
           <button key={t} className="tag link" onClick={() => navigate({ name: "home", q: t })}>
@@ -185,34 +201,55 @@ export function StoryScreen({ id }: { id: string }) {
               <DracmaAmount value={story.fullPrice} />
             </button>
           )}
-          <div className="chapter-list">
-            {story.chapters.map((c, i) => {
-              const open = isUnlocked(story, c, state);
-              const done = p?.read.includes(c.id);
-              return (
-                <button key={c.id} className={`chapter-item ${done ? "done" : ""}`} onClick={() => read(i)}>
-                  <span className="chapter-num">{done ? <Check size={14} /> : i + 1}</span>
-                  <span className="grow">
-                    <span className="chapter-title">{c.title}</span>
-                    <span className="faint small">{new Date(c.publishedAt).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })}</span>
-                  </span>
-                  {!open ? (
-                    <span className="chapter-price">
-                      <Lock size={13} /> <DracmaAmount value={c.price} />
-                    </span>
-                  ) : c.price > 0 ? (
-                    <span className="faint small">Desbloqueado</span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+          {chaptersByPart(story).map((g) => (
+            <div key={g.part?.id ?? "sueltos"} className="part-block">
+              {g.part && (
+                <div className="part-head">
+                  <b className="grow">{g.part.title}</b>
+                  <span className="faint small">{g.items.length} cap.</span>
+                  <button className="btn btn-sm btn-outline" onClick={() => read(g.items[0].index)}>
+                    Leer esta parte
+                  </button>
+                </div>
+              )}
+              <div className="chapter-list">
+                {g.items.map(({ chapter: c, index: i }) => {
+                  const open = isUnlocked(story, c, state);
+                  const done = p?.read.includes(c.id);
+                  return (
+                    <button key={c.id} className={`chapter-item ${done ? "done" : ""}`} onClick={() => read(i)}>
+                      <span className="chapter-num">{done ? <Check size={14} /> : i + 1}</span>
+                      <span className="grow">
+                        <span className="chapter-title">{c.title}</span>
+                        <span className="faint small">{new Date(c.publishedAt).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })}</span>
+                      </span>
+                      {!open ? (
+                        <span className="chapter-price">
+                          <Lock size={13} /> <DracmaAmount value={c.price} />
+                        </span>
+                      ) : c.price > 0 ? (
+                        <span className="faint small">Desbloqueado</span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </section>
+      )}
+
+      {similar.length > 0 && (
+        <Carousel eyebrow="Si te gustó esto" title="Libros parecidos">
+          {similar.map((x) => (
+            <StoryCard key={x.id} story={x} />
+          ))}
+        </Carousel>
       )}
 
       <Comments storyId={story.id} chapterId={null} />
 
-      <BuySheet story={story} chapter={buy} onClose={() => setBuy(null)} onDone={(i) => navigate({ name: "chapter", id: story.id, index: i })} />
+      <BuySheet story={story} chapter={buy} onClose={() => setBuy(null)} onDone={(i) => void openStoryInReader(story, i)} />
       <CollectionsSheet open={cols} onClose={() => setCols(false)} storyId={story.id} />
       <DonateSheet open={gift} onClose={() => setGift(false)} authorId={story.authorId} />
     </div>

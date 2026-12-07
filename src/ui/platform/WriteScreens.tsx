@@ -1,8 +1,9 @@
 // Tus historias: crear novelas, editar sus datos, escribir y publicar
 // capítulos (gratis o de pago) y el diseño de bookgames. La pantalla de una
 // historia (el Taller) vive en workshop/WorkshopScreen.tsx.
-import { ArrowLeft, BookUser, ClipboardList, Eye, Gamepad2, Heart, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, BookUser, ClipboardList, Eye, Gamepad2, Heart, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { chooseImage, isImageSrc } from "../../lib/image";
 import { goBack, navigate } from "../../lib/router";
 import { uid } from "../../lib/util";
 import { emptyBible, emptyChapterMeta, findMentions } from "../../platform/bible";
@@ -193,6 +194,17 @@ export function StoryForm({
         <div className="story-form-cover">
           <StoryCover story={{ title: title || "Tu título", authorId: account?.id ?? "", kind, cover }} />
           <div className="grow">
+            <div className="field-label">Imagen de portada</div>
+            <div className="row" style={{ gap: 8, marginBottom: 10 }}>
+              <button type="button" className="btn btn-sm btn-outline" onClick={async () => { const img = await chooseImage("cover"); if (img) setCover({ ...cover, image: img }); }}>
+                <ImagePlus size={15} /> {isImageSrc(cover.image) ? "Cambiar" : "Subir imagen"}
+              </button>
+              {isImageSrc(cover.image) && (
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setCover({ ...cover, image: undefined })}>
+                  Quitar
+                </button>
+              )}
+            </div>
             <div className="field-label">Colores</div>
             <div className="palette-row">
               {PALETTES.map(([a, b]) => (
@@ -293,13 +305,22 @@ export function StoryForm({
   );
 }
 
+/** Imágenes del capítulo que siguen apareciendo en el texto. */
+function usedImages(body: string, all: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of body.matchAll(/\[\[img:([\w-]+)\]\]/g)) if (all[m[1]]) out[m[1]] = all[m[1]];
+  return out;
+}
+
 export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string }) {
   const story = usePlatform((s) => s.myStories.find((x) => x.id === id));
   const existing = story?.chapters.find((c) => c.id === chapterId);
   const realId = useRef(existing?.id ?? uid("ch-"));
   const [title, setTitle] = useState(existing?.title ?? `Capítulo ${(story?.chapters.length ?? 0) + 1}`);
   const [body, setBody] = useState(existing?.body ?? "");
-  const [price, setPrice] = useState(existing?.price ?? 0);
+  const price = existing?.price ?? 0;
+  const [images, setImages] = useState<Record<string, string>>(existing?.images ?? {});
+  const area = useRef<HTMLTextAreaElement>(null);
   const dirty = useRef(false);
   const [ficha, setFicha] = useState(false);
   const [refs, setRefs] = useState(false);
@@ -310,9 +331,9 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
   // Autoguardado (solo si ya hay texto).
   useEffect(() => {
     if (!dirty.current || !body.trim()) return;
-    const t = setTimeout(() => saveChapter(id, { id: realId.current, title, body, price, publishedAt: existing?.publishedAt }), 800);
+    const t = setTimeout(() => saveChapter(id, { id: realId.current, title, body, price, images: usedImages(body, images), partId: existing?.partId, publishedAt: existing?.publishedAt }), 800);
     return () => clearTimeout(t);
-  }, [title, body, price, id, existing?.publishedAt]);
+  }, [title, body, price, images, id, existing?.publishedAt, existing?.partId]);
 
   if (!story) return null;
   const words = body.split(/\s+/).filter(Boolean).length;
@@ -364,7 +385,7 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
           disabled={!body.trim()}
           onClick={() => {
             const wasPublished = !!existing && !existing.draft;
-            saveChapter(id, { id: realId.current, title, body, price, publishedAt: existing?.publishedAt, draft: false });
+            saveChapter(id, { id: realId.current, title, body, price, images: usedImages(body, images), partId: existing?.partId, publishedAt: existing?.publishedAt, draft: false });
             toast(wasPublished ? "Cambios guardados" : story.draft ? "Capítulo listo: se verá cuando publiques la historia" : "Capítulo publicado", { tone: "success" });
             goBack({ name: "writeStory", id });
           }}
@@ -378,17 +399,47 @@ export function ChapterEditor({ id, chapterId }: { id: string; chapterId: string
         </div>
       )}
       <input className="ce-title" value={title} onChange={(e) => edit(setTitle)(e.target.value)} placeholder="Título del capítulo" maxLength={100} />
-      <textarea className="ce-body" value={body} onChange={(e) => edit(setBody)(e.target.value)} placeholder="Había una vez…" autoFocus={!existing} />
-      <div className="ce-price">
-        <span>Precio del capítulo</span>
-        <div className="chip-row">
-          {[0, 5, 10, 15, 25].map((v) => (
-            <button key={v} className={`chip ${price === v ? "active" : ""}`} onClick={() => edit(setPrice)(v)}>
-              {v ? `${v}` : "Gratis"}
-            </button>
+      <textarea ref={area} className="ce-body" value={body} onChange={(e) => edit(setBody)(e.target.value)} placeholder="Había una vez…" autoFocus={!existing} />
+      <div className="ce-tools">
+        <button
+          type="button"
+          className="btn btn-sm btn-outline"
+          onClick={async () => {
+            const img = await chooseImage("inline");
+            if (!img) return;
+            const imgId = uid("im-").replace(/[^\w-]/g, "");
+            const el = area.current;
+            const at = el ? el.selectionStart : body.length;
+            const before = body.slice(0, at).replace(/\s+$/, "");
+            const after = body.slice(at).replace(/^\s+/, "");
+            edit(setBody)(`${before}${before ? "\n\n" : ""}[[img:${imgId}]]${after ? "\n\n" : ""}${after}`);
+            edit(setImages)({ ...images, [imgId]: img });
+          }}
+        >
+          <ImagePlus size={15} /> Adjuntar imagen
+        </button>
+        <span className="faint small">Se inserta donde tienes el cursor.</span>
+      </div>
+      {Object.keys(usedImages(body, images)).length > 0 && (
+        <div className="ce-images">
+          {Object.entries(usedImages(body, images)).map(([k, src]) => (
+            <span key={k} className="ce-img">
+              <img src={src} alt="" />
+              <button
+                type="button"
+                aria-label="Quitar imagen"
+                onClick={() => {
+                  edit(setBody)(body.replace(new RegExp(`\\n*\\[\\[img:${k}\\]\\]\\n*`), "\n\n").trim());
+                  const { [k]: _gone, ...rest } = images;
+                  edit(setImages)(rest);
+                }}
+              >
+                <Trash2 size={13} />
+              </button>
+            </span>
           ))}
         </div>
-      </div>
+      )}
       <ChapterFicha open={ficha} onClose={() => setFicha(false)} storyId={id} chapterId={realId.current} bible={bible} words={words} />
       <ChapterRefs open={refs} onClose={() => setRefs(false)} mentions={mentions} bible={bible} />
     </div>

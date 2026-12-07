@@ -18,8 +18,7 @@ export function HomeScreen({ q }: { q?: string }) {
     <div className="screen home">
       <header className="home-top">
         <div className="home-brand">
-          <img src={`${import.meta.env.BASE_URL}icon-512-v2.png`} alt="" />
-          <span>Lectia</span>
+          <img src={`${import.meta.env.BASE_URL}icon-512-v2.png`} alt="Lectia" />
         </div>
         <button className="home-wallet" onClick={() => navigate({ name: state.account ? "wallet" : "me" })} aria-label="Mis Dracmas">
           <DracmaAmount value={state.balance} />
@@ -90,7 +89,7 @@ function SearchResults({ q }: { q: string }) {
         <div className="section-title">Explorar géneros</div>
         <div className="genre-grid">
           {GENRES.map((g) => (
-            <button key={g.id} className="genre-tile" onClick={() => navigate({ name: "home", q: g.label }, { replace: true })}>
+            <button key={g.id} className="genre-tile" onClick={() => navigate({ name: "genre", id: g.id })}>
               <span><Icon name={g.emoji} /></span>
               {g.label}
             </button>
@@ -112,9 +111,21 @@ function SearchResults({ q }: { q: string }) {
   }
   return (
     <div className="search-results">
+      {res.genres.length > 0 && (
+        <>
+          <div className="section-title">Géneros</div>
+          <div className="search-genres">
+            {res.genres.map((g) => (
+              <button key={g.id} className="search-genre" onClick={() => navigate({ name: "genre", id: g.id })}>
+                <Icon name={g.emoji} /> {g.label} · ver todos los libros
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {res.authors.length > 0 && (
         <>
-          <div className="section-title">Autores</div>
+          <div className="section-title" style={{ marginTop: 10 }}>Autores</div>
           <div className="author-strip">
             {res.authors.map((a) => (
               <button key={a.id} className="author-chip" onClick={() => navigate({ name: "author", id: a.id })}>
@@ -237,7 +248,16 @@ function Feed({ kind }: { kind: StoryKind }) {
           ))}
         </Carousel>
       )}
-      <Carousel eyebrow="Revisa los favoritos de los fans" title={kind === "book" ? "Lo más leído en Lectia" : "Los bookgames más jugados"}>
+      <Carousel eyebrow="Explora por categoría" title="Tops por género" onMore={() => navigate({ name: "genre", id: "todos" })}>
+        {GENRES.map((g) => (
+          <button key={g.id} className="genre-tile top-tile" onClick={() => navigate({ name: "genre", id: g.id })}>
+            <span><Icon name={g.emoji} /></span>
+            {g.label}
+            <small>{stories.filter((s) => s.genres.includes(g.id)).length} libros</small>
+          </button>
+        ))}
+      </Carousel>
+      <Carousel eyebrow="Revisa los favoritos de los fans" title={kind === "book" ? "Lo más leído en Lectia" : "Los bookgames más jugados"} onMore={() => navigate({ name: "genre", id: "todos" })}>
         {popular.map((s) => (
           <StoryCard key={s.id} story={s} />
         ))}

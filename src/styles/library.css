@@ -548,19 +548,21 @@
   height: 132px;
   border-radius: 34px;
   box-shadow: 0 20px 50px -10px rgba(70, 72, 84, 0.7);
-  animation: float 5s ease-in-out infinite;
+  animation: icon-in 0.7s var(--ease-out) both;
 }
 
-@keyframes float {
-  50% {
-    transform: translateY(-8px) rotate(-1.5deg);
+/* Entrada única de los iconos: aparecen y se quedan quietos. */
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.88);
   }
 }
 
 .twinkle {
   position: absolute;
   color: var(--gold);
-  animation: twinkle 2.4s ease-in-out infinite;
+  animation: twinkle 1.6s ease-out both;
   font-size: 18px;
 }
 
@@ -584,14 +586,17 @@
 }
 
 @keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.2;
-    transform: scale(0.7);
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
   }
-  50% {
+  60% {
     opacity: 1;
-    transform: scale(1.15);
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
   }
 }
 

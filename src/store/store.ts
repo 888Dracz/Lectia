@@ -547,7 +547,7 @@ export const useStore = create<Store>((set, get) => {
       const s = get();
       const ctx = {
         state: persistedOf(s),
-        books: Object.values(s.books),
+        books: Object.values(s.books).filter((b) => !b.storyId),
         streak: streakOf(s.progress).current,
       };
       for (const a of newlyUnlocked(ctx)) get().unlock(a.id);

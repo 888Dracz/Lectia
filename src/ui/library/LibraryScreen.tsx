@@ -75,7 +75,7 @@ export function LibraryScreen() {
   const [actionsFor, setActionsFor] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
-  const all = useMemo(() => Object.values(books), [books]);
+  const all = useMemo(() => Object.values(books).filter((b) => !b.storyId), [books]);
   const current = useMemo(
     () =>
       all

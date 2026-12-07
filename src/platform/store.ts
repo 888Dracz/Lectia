@@ -29,7 +29,7 @@ import {
   type Roll,
   type TemplateId,
 } from "./gamebook";
-import { AUTHORS, SEED_COMMENTS, SEED_STORIES } from "./seed";
+import { AUTHORS, GENRES, SEED_COMMENTS, SEED_STORIES } from "./seed";
 import type {
   Account,
   AccountRole,
@@ -169,10 +169,53 @@ export function authorOf(id: string, s: PlatformState = get()) {
 export function searchCatalog(q: string, s: PlatformState = get()) {
   const f = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const n = f(q.trim());
-  if (!n) return { stories: [] as Story[], authors: [] as typeof AUTHORS };
+  if (!n) return { stories: [] as Story[], authors: [] as typeof AUTHORS, genres: [] as typeof GENRES };
+  const genres = GENRES.filter((g) => f(g.label).includes(n) || f(g.id).includes(n));
   const stories = allStories(s).filter((x) => f(`${x.title} ${x.tags.join(" ")} ${x.genres.join(" ")}`).includes(n) || f(authorOf(x.authorId, s)?.name ?? "").includes(n));
   const authors = AUTHORS.filter((a) => f(`${a.name} ${a.username}`).includes(n));
-  return { stories, authors };
+  return { stories, authors, genres };
+}
+
+// --- Descubrimiento: tops por género y libros parecidos ---------------------------
+
+/** Puntuación para ordenar tops: lecturas y «me gusta» (pesan más). */
+const topScore = (s: Story) => s.reads + s.likes * 4;
+
+/** Historias de un género (o de todos si `genre` es null), de la más alta del top a la más baja. */
+export function topStories(genre: string | null, kind: StoryKind | null, s: PlatformState = get()): Story[] {
+  return allStories(s)
+    .filter((x) => (!genre || x.genres.includes(genre)) && (!kind || x.kind === kind))
+    .sort((a, b) => topScore(b) - topScore(a));
+}
+
+/** Posición de una historia en el top de un género (1 = la primera), o 0 si no está. */
+export function rankInGenre(story: Story, genre: string, s: PlatformState = get()): number {
+  return topStories(genre, story.kind, s).findIndex((x) => x.id === story.id) + 1;
+}
+
+/** Los mejores puestos de una historia en sus géneros, para mostrar insignias. */
+export function bestRanks(story: Story, s: PlatformState = get()): { genre: string; rank: number }[] {
+  return story.genres
+    .map((genre) => ({ genre, rank: rankInGenre(story, genre, s) }))
+    .filter((r) => r.rank > 0 && r.rank <= 10)
+    .sort((a, b) => a.rank - b.rank);
+}
+
+/** Libros parecidos: comparten géneros y etiquetas; los ya leídos van al final. */
+export function similarStories(story: Story, s: PlatformState = get(), limit = 10): Story[] {
+  return allStories(s)
+    .filter((x) => x.id !== story.id && x.kind === story.kind)
+    .map((x) => {
+      const g = x.genres.filter((t) => story.genres.includes(t)).length;
+      const t = x.tags.filter((tag) => story.tags.includes(tag)).length;
+      const same = x.authorId === story.authorId ? 1.5 : 0;
+      const seen = s.progress[x.id]?.finishedAt ? -2 : 0;
+      return { x, score: g * 3 + t * 1.5 + same + seen + Math.log10(1 + x.reads) / 8 };
+    })
+    .filter((r) => r.score > 1)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((r) => r.x);
 }
 
 /** Afinidad por género y por tipo según lo que la persona lee. */
@@ -699,6 +742,124 @@ export function saveChapter(storyId: string, chapter: Omit<Chapter, "words" | "p
       return { ...x, chapters, updatedAt: Date.now() };
     }),
   }));
+}
+
+// --- Partes del libro ------------------------------------------------------------
+
+export function addPart(storyId: string, title: string): string {
+  const id = uid("pt-");
+  patchStory(storyId, (s) => ({ ...s, parts: [...(s.parts ?? []), { id, title: title.trim() || `Parte ${(s.parts?.length ?? 0) + 1}` }] }));
+  return id;
+}
+
+export function renamePart(storyId: string, partId: string, title: string) {
+  patchStory(storyId, (s) => ({ ...s, parts: (s.parts ?? []).map((p) => (p.id === partId ? { ...p, title: title.trim() || p.title } : p)) }));
+}
+
+/** Borra una parte: sus capítulos quedan sueltos, no se pierden. */
+export function deletePart(storyId: string, partId: string) {
+  patchStory(storyId, (s) => ({
+    ...s,
+    parts: (s.parts ?? []).filter((p) => p.id !== partId),
+    chapters: s.chapters.map((c) => (c.partId === partId ? { ...c, partId: undefined } : c)),
+  }));
+}
+
+export function setChapterPart(storyId: string, chapterId: string, partId: string | undefined) {
+  patchStory(storyId, (s) => ({ ...s, chapters: s.chapters.map((c) => (c.id === chapterId ? { ...c, partId } : c)) }));
+}
+
+/** Capítulos agrupados por parte, en el orden del libro. Los sueltos van en un grupo sin título. */
+export function chaptersByPart(story: Story): { part: Story["parts"] extends (infer P)[] | undefined ? P | null : never; items: { chapter: Chapter; index: number }[] }[] {
+  const parts = story.parts ?? [];
+  const groups = new Map<string | null, { chapter: Chapter; index: number }[]>();
+  story.chapters.forEach((chapter, index) => {
+    const key = chapter.partId && parts.some((p) => p.id === chapter.partId) ? chapter.partId : null;
+    groups.set(key, [...(groups.get(key) ?? []), { chapter, index }]);
+  });
+  const out: ReturnType<typeof chaptersByPart> = [];
+  const loose = groups.get(null);
+  if (loose) out.push({ part: null as never, items: loose });
+  for (const p of parts) {
+    const items = groups.get(p.id);
+    if (items) out.push({ part: p as never, items });
+  }
+  return out;
+}
+
+// --- Monetización: los libros de pago pasan por una revisión ----------------------
+
+export const MONETIZE_MIN_CHAPTERS = 3;
+export const MONETIZE_MIN_WORDS = 3000;
+
+/** Requisitos para pedir la monetización de un libro. Devuelve lo que falta. */
+export function monetizationGaps(story: Story): string[] {
+  const live = story.chapters.filter((c) => !c.draft);
+  const words = live.reduce((a, c) => a + c.words, 0);
+  const gaps: string[] = [];
+  if (story.kind !== "book") gaps.push("Por ahora solo las novelas por capítulos pueden venderse");
+  if (story.draft) gaps.push("Publica el libro");
+  if (live.length < MONETIZE_MIN_CHAPTERS) gaps.push(`Al menos ${MONETIZE_MIN_CHAPTERS} capítulos publicados (tienes ${live.length})`);
+  if (words < MONETIZE_MIN_WORDS) gaps.push(`Al menos ${MONETIZE_MIN_WORDS.toLocaleString("es")} palabras publicadas (tienes ${words.toLocaleString("es")})`);
+  return gaps;
+}
+
+export function requestMonetization(storyId: string, pitch: string): boolean {
+  const story = get().myStories.find((x) => x.id === storyId);
+  if (!story) return false;
+  const gaps = monetizationGaps(story);
+  if (gaps.length) {
+    toast(gaps[0], { tone: "error" });
+    return false;
+  }
+  if (story.monetization?.status === "pending" || story.monetization?.status === "approved") return false;
+  patchStory(storyId, (s) => ({ ...s, monetization: { status: "pending", requestedAt: Date.now(), pitch: pitch.trim().slice(0, 600) } }));
+  toast("Solicitud enviada. Te avisaremos cuando se revise", { tone: "success" });
+  return true;
+}
+
+/** Equipo revisor: usuarios de `VITE_REVIEWERS` (separados por coma). Sin configurar, es el modo demostración. */
+export function reviewerNames(): string[] {
+  return String(import.meta.env.VITE_REVIEWERS ?? "").split(",").map((x) => x.trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
+}
+export function isReviewer(a: Account | null = get().account): boolean {
+  if (!a) return false;
+  const names = reviewerNames();
+  return names.length ? names.includes(a.username) : true;
+}
+export const reviewIsDemo = () => reviewerNames().length === 0;
+
+export function decideMonetization(storyId: string, approve: boolean, note: string) {
+  patchStory(storyId, (s) =>
+    s.monetization
+      ? { ...s, monetization: { ...s.monetization, status: approve ? "approved" : "rejected", decidedAt: Date.now(), note: note.trim() || undefined } }
+      : s
+  );
+}
+
+/** Vuelve a pedir tras un rechazo. */
+export function resetMonetization(storyId: string) {
+  patchStory(storyId, (s) => ({ ...s, monetization: undefined }));
+}
+
+export const canSetPrices = (story: Story) => story.monetization?.status === "approved";
+
+export function setChapterPrice(storyId: string, chapterId: string, price: number): boolean {
+  const story = get().myStories.find((x) => x.id === storyId);
+  if (!story || !canSetPrices(story)) {
+    toast("Este libro aún no está aprobado para monetizar", { tone: "error" });
+    return false;
+  }
+  const v = Math.max(0, Math.min(500, Math.round(price)));
+  patchStory(storyId, (s) => ({ ...s, chapters: s.chapters.map((c) => (c.id === chapterId ? { ...c, price: v } : c)) }));
+  return true;
+}
+
+export function setFullPrice(storyId: string, price: number): boolean {
+  const story = get().myStories.find((x) => x.id === storyId);
+  if (!story || !canSetPrices(story)) return false;
+  patchStory(storyId, (s) => ({ ...s, fullPrice: Math.max(0, Math.min(5000, Math.round(price))) }));
+  return true;
 }
 
 export function deleteChapter(storyId: string, chapterId: string) {

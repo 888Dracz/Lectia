@@ -78,7 +78,6 @@ export function PasswordMeter({ value, personal }: { value: string; personal: st
       <ul>
         {rule(c.length, "Al menos 8 caracteres")}
         {rule(c.letter && c.number, "Letras y números")}
-        {value ? rule(c.common, "Fácil de adivinar: no") : null}
       </ul>
     </div>
   );

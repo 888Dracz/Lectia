@@ -184,7 +184,7 @@ p {
   width: 84px;
   height: 84px;
   border-radius: 22px;
-  animation: pulse 1.4s ease-in-out infinite;
+  animation: icon-in 0.6s var(--ease-out) both;
 }
 
 @keyframes pulse {
@@ -227,6 +227,8 @@ p {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

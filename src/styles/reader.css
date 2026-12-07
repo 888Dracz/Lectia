@@ -408,7 +408,7 @@
 .reader-loading-cover,
 .reader-error-cover {
   width: 120px;
-  animation: float 3s ease-in-out infinite;
+  animation: icon-in 0.7s var(--ease-out) both;
 }
 
 .reader-error h2 {
@@ -1297,7 +1297,7 @@
   bottom: 12%;
   font-size: 13px;
   color: #8c88a8;
-  animation: pulse 2s ease-in-out infinite;
+  animation: fade-in 0.6s ease-out both;
 }
 
 .rsvp-context {

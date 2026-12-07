@@ -23,8 +23,10 @@ import { ProgressScreen } from "./ui/progress/ProgressScreen";
 import { ReaderScreen } from "./ui/reader/ReaderScreen";
 import { SettingsScreen } from "./ui/settings/SettingsScreen";
 import { BookgamePlayer } from "./ui/platform/BookgamePlayer";
-import { ChapterReader } from "./ui/platform/ChapterReader";
+import { storyById } from "./platform/store";
+import { openStoryInReader } from "./books/lectia";
 import { HomeScreen } from "./ui/platform/HomeScreen";
+import { GenreScreen } from "./ui/platform/GenreScreen";
 import { AuthorScreen, MeScreen, WalletScreen } from "./ui/platform/ProfileScreens";
 import { ShelfScreen } from "./ui/platform/ShelfScreen";
 import { StoryScreen } from "./ui/platform/StoryScreen";
@@ -53,7 +55,7 @@ function useAppTheme() {
 }
 
 const TABS: { route: Route; label: string; icon: React.ReactNode; match: Route["name"][] }[] = [
-  { route: { name: "home" }, label: "Inicio", icon: <House size={22} />, match: ["home", "story", "author"] },
+  { route: { name: "home" }, label: "Inicio", icon: <House size={22} />, match: ["home", "story", "author", "genre"] },
   { route: { name: "train" }, label: "Juegos", icon: <Dumbbell size={22} />, match: ["train", "game"] },
   { route: { name: "shelf", tab: "lectia" }, label: "Biblioteca", icon: <Library size={22} />, match: ["shelf", "library", "readingList", "notebooks", "notebook"] },
   { route: { name: "write" }, label: "Tus historias", icon: <PenLine size={22} />, match: ["write", "writeStory", "writeChapter", "writeRoute", "writeNode", "playtest"] },
@@ -89,6 +91,19 @@ function TabBar({ route }: { route: Route }) {
       </div>
     </nav>
   );
+}
+
+/** Los capítulos de Lectia se leen en el lector principal: los enlaces antiguos redirigen. */
+function ChapterRedirect({ id, index }: { id: string; index: number }) {
+  useEffect(() => {
+    const story = storyById(id);
+    if (!story || !story.chapters.length) {
+      navigate({ name: "story", id }, { replace: true });
+      return;
+    }
+    void openStoryInReader(story, index, 0, true);
+  }, [id, index]);
+  return <div className="splash"><span className="spinner" /></div>;
 }
 
 function NotebookRoute({ bookId }: { bookId: string }) {
@@ -158,8 +173,9 @@ export function App() {
     <div className="app">
       {route.name === "home" && <HomeScreen q={route.q} />}
       {route.name === "story" && <StoryScreen key={route.id} id={route.id} />}
-      {route.name === "chapter" && <ChapterReader key={`${route.id}-${route.index}`} id={route.id} index={route.index} />}
+      {route.name === "chapter" && <ChapterRedirect key={`${route.id}-${route.index}`} id={route.id} index={route.index} />}
       {route.name === "play" && <BookgamePlayer key={route.id} id={route.id} />}
+      {route.name === "genre" && <GenreScreen key={route.id} id={route.id} />}
       {route.name === "author" && <AuthorScreen key={route.id} id={route.id} />}
       {route.name === "shelf" && <ShelfScreen tab={route.tab} />}
       {route.name === "write" && <WriteScreen />}
