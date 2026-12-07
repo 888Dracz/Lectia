@@ -1,4 +1,4 @@
-import { ChartColumn, Dumbbell, Library, NotebookText, Settings, Trophy } from "lucide-react";
+import { Dumbbell, House, Library, PenLine, UserRound } from "lucide-react";
 import { useEffect } from "react";
 import { goBack, navigate, useRoute, type Route } from "./lib/router";
 import { useCommunity } from "./community/store";
@@ -7,6 +7,7 @@ import { CommunityScreen } from "./ui/community/CommunityScreen";
 import { ProfileScreen } from "./ui/community/ProfileScreen";
 import { ShareHost } from "./ui/community/ShareSheet";
 import { DialogHost } from "./ui/components/Dialog";
+import { PasswordGuardHost } from "./ui/platform/PasswordGuard";
 import { BusyOverlay, Celebrations, Toasts } from "./ui/components/Overlays";
 import { GameScreen } from "./ui/games/GameScreen";
 import { TrainScreen } from "./ui/games/TrainScreen";
@@ -19,6 +20,18 @@ import { ReadingListScreen } from "./ui/readinglist/ReadingListScreen";
 import { ProgressScreen } from "./ui/progress/ProgressScreen";
 import { ReaderScreen } from "./ui/reader/ReaderScreen";
 import { SettingsScreen } from "./ui/settings/SettingsScreen";
+import { BookgamePlayer } from "./ui/platform/BookgamePlayer";
+import { ChapterReader } from "./ui/platform/ChapterReader";
+import { HomeScreen } from "./ui/platform/HomeScreen";
+import { AuthorScreen, MeScreen, WalletScreen } from "./ui/platform/ProfileScreens";
+import { ShelfScreen } from "./ui/platform/ShelfScreen";
+import { StoryScreen } from "./ui/platform/StoryScreen";
+import { ChapterEditor, WriteScreen } from "./ui/platform/WriteScreens";
+import { NodeEditor } from "./ui/platform/workshop/NodeEditor";
+import { PlaytestScreen } from "./ui/platform/workshop/PlaytestScreen";
+import { RouteScreen } from "./ui/platform/workshop/RouteScreen";
+import { WorkshopScreen } from "./ui/platform/workshop/WorkshopScreen";
+import { usePlatform } from "./platform/store";
 
 function useAppTheme() {
   const theme = useStore((s) => s.app.theme);
@@ -38,12 +51,11 @@ function useAppTheme() {
 }
 
 const TABS: { route: Route; label: string; icon: React.ReactNode; match: Route["name"][] }[] = [
-  { route: { name: "library" }, label: "Biblioteca", icon: <Library size={22} />, match: ["library", "readingList"] },
-  { route: { name: "notebooks" }, label: "Cuadernos", icon: <NotebookText size={22} />, match: ["notebooks", "notebook"] },
-  { route: { name: "train" }, label: "Entrenar", icon: <Dumbbell size={22} />, match: ["train", "game"] },
-  { route: { name: "community", tab: "league" }, label: "Comunidad", icon: <Trophy size={22} />, match: ["community", "profile"] },
-  { route: { name: "progress" }, label: "Progreso", icon: <ChartColumn size={22} />, match: ["progress"] },
-  { route: { name: "settings" }, label: "Ajustes", icon: <Settings size={22} />, match: ["settings"] },
+  { route: { name: "home" }, label: "Inicio", icon: <House size={22} />, match: ["home", "story", "author"] },
+  { route: { name: "train" }, label: "Juegos", icon: <Dumbbell size={22} />, match: ["train", "game"] },
+  { route: { name: "shelf", tab: "lectia" }, label: "Biblioteca", icon: <Library size={22} />, match: ["shelf", "library", "readingList", "notebooks", "notebook"] },
+  { route: { name: "write" }, label: "Tus historias", icon: <PenLine size={22} />, match: ["write", "writeStory", "writeChapter", "writeRoute", "writeNode", "playtest"] },
+  { route: { name: "me" }, label: "Perfil", icon: <UserRound size={22} />, match: ["me", "wallet", "community", "profile", "progress", "settings"] },
 ];
 
 function TabBar({ route }: { route: Route }) {
@@ -60,13 +72,13 @@ function TabBar({ route }: { route: Route }) {
               className={`tab ${active ? "active" : ""}`}
               aria-current={active ? "page" : undefined}
               onClick={() => {
-                if (active && route.name !== "profile") window.scrollTo({ top: 0, behavior: "smooth" });
+                if (active && t.route.name === route.name) window.scrollTo({ top: 0, behavior: "smooth" });
                 else navigate(t.route);
               }}
             >
               <span className="tab-icon">
                 {t.icon}
-                {t.label === "Comunidad" && pending > 0 && <span className="tab-dot" aria-label={`${pending} novedades`} />}
+                {t.label === "Perfil" && pending > 0 && <span className="tab-dot" aria-label={`${pending} novedades`} />}
               </span>
               {t.label}
             </button>
@@ -106,11 +118,13 @@ function NotebookRoute({ bookId }: { bookId: string }) {
 }
 
 export function App() {
-  const hydrated = useStore((s) => s.hydrated);
+  const storeReady = useStore((s) => s.hydrated);
+  const platformReady = usePlatform((s) => s.hydrated);
+  const hydrated = storeReady && platformReady;
   const route = useRoute();
   useAppTheme();
 
-  const routeKey = route.name === "profile" ? `profile:${route.username ?? ""}` : route.name === "community" ? `community:${route.tab}` : route.name;
+  const routeKey = "id" in route ? `${route.name}:${route.id}:${"index" in route ? route.index : ""}` : route.name === "profile" ? `profile:${route.username ?? ""}` : route.name === "community" ? `community:${route.tab}` : route.name;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [routeKey]);
@@ -123,10 +137,34 @@ export function App() {
     );
   }
 
-  const fullScreen = route.name === "reader" || route.name === "game" || route.name === "notebook" || route.name === "readingList";
+  const fullScreen =
+    route.name === "reader" ||
+    route.name === "game" ||
+    route.name === "notebook" ||
+    route.name === "readingList" ||
+    route.name === "chapter" ||
+    route.name === "play" ||
+    route.name === "writeChapter" ||
+    route.name === "writeRoute" ||
+    route.name === "writeNode" ||
+    route.name === "playtest";
 
   return (
     <div className="app">
+      {route.name === "home" && <HomeScreen q={route.q} />}
+      {route.name === "story" && <StoryScreen key={route.id} id={route.id} />}
+      {route.name === "chapter" && <ChapterReader key={`${route.id}-${route.index}`} id={route.id} index={route.index} />}
+      {route.name === "play" && <BookgamePlayer key={route.id} id={route.id} />}
+      {route.name === "author" && <AuthorScreen key={route.id} id={route.id} />}
+      {route.name === "shelf" && <ShelfScreen tab={route.tab} />}
+      {route.name === "write" && <WriteScreen />}
+      {route.name === "writeStory" && <WorkshopScreen key={route.id} id={route.id} tab={route.tab} />}
+      {route.name === "writeRoute" && <RouteScreen key={`${route.id}-${route.chapterId}`} id={route.id} chapterId={route.chapterId} />}
+      {route.name === "writeNode" && <NodeEditor key={`${route.id}-${route.chapterId}-${route.nodeId}`} id={route.id} chapterId={route.chapterId} nodeId={route.nodeId} />}
+      {route.name === "playtest" && <PlaytestScreen key={`${route.id}-${route.chapterId}`} id={route.id} chapterId={route.chapterId} />}
+      {route.name === "writeChapter" && <ChapterEditor key={`${route.id}-${route.chapterId}`} id={route.id} chapterId={route.chapterId} />}
+      {route.name === "me" && <MeScreen />}
+      {route.name === "wallet" && <WalletScreen />}
       {route.name === "library" && <LibraryScreen />}
       {route.name === "reader" && <ReaderScreen key={route.bookId} bookId={route.bookId} />}
       {route.name === "train" && <TrainScreen />}
@@ -144,6 +182,7 @@ export function App() {
       <BusyOverlay />
       <ShareHost />
       <DialogHost />
+      <PasswordGuardHost />
     </div>
   );
 }
